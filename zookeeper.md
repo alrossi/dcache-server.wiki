@@ -62,4 +62,10 @@ ZooKeeper ships with its own client that allows many more operations. This can b
 
 If the ZooKeeper service is embedded inside dCache, the `zookeeper` cell can be accessed through the admin interface and various statistics can be queried. The cell also has a pinboard with the most recent log messages and allows the log level to be adjusted on the fly.
 
+## How ZooKeeper is used in dCache
 
+In version 2.16, ZooKeeper replaces the _location manager daemon_ that used to listen to UDP port 11111 in the dCacheDomain. This daemon allowed dCache domains to locate each other and create TCP connections to allow messages to be exchanged. Domains now use ZooKeeper instead of the _location manager daemon_. Separate TCP connections are still established for message passing.
+
+dCache 2.16 also still listens to UDP 11111 to allow older pools to interoperate with dCache 2.16. Support for this will be removed in dCache 2.17.
+
+We expect that future updates will increase the use of ZooKeeper in dCache.
