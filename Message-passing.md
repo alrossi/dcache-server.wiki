@@ -27,11 +27,11 @@ There are several different types of routes:
 
 There are a few other route types which are not commonly used.
 
-## Cell tunnels
+### Cell tunnels
 
 Tunnels are cells that establish TCP connections to other tunnels. A tunnel may either be listening or connecting. When a connection is established each end adds a domain route to the local routing table allowing messages to the other domain to be routed through this tunnel. When the tunnel cell shuts down the domain route is removed.
 
-## Core and satellite domains
+### Core and satellite domains
 
 dCache domains are either designated as either core domains or satellite domains in the configuration. Core domains act as message hubs, forwarding messages on behalf of satellite domains. 
 
@@ -39,7 +39,7 @@ Core domains form a fully connected mesh, that is, each core domain has a tunnel
 
 Satellite domains connect to all core domains.
 
-## Location manager
+### Location manager
 
 The location manager is an implicit service embedded in every dCache domain. The cell is called `lm` and one can interact with each instance through the dCache admin shell. Its task is to establish cell tunnels. 
 
@@ -47,7 +47,7 @@ On core domains it will start a cell listening for incoming connections (by defa
 
 On satellite domains the location manager watches the ZooKeeper state and whenever a core domain registers itself, all satellites will create tunnel cells connecting to the core.
 
-## Routing manager
+### Routing manager
 
 Each domain has an embedded routing manager service. The cell is called `RoutingMgr` and one can interact with each instance through the dCache admin shell. Its task is to manage the routing table.
 
@@ -55,7 +55,7 @@ The routing manager monitors the addition and removal of tunnel cells and domain
 
 Routing manager instances exchange message with each other to maintain topic and queue routes.
 
-## Queues
+### Queues
 
 The concept of named queues is borrowed from other messaging systems, even though as we will see in a moment the name is slightly misleading in dCache. 
 
@@ -69,7 +69,7 @@ Many services in dCache consumed messages from a named queue that is the same as
 
 As may have been apparent from the description above, a named queue is not actually a queue. Besides the inherent latency in the communication, there is no central store of messages and there is no central queue in a named queue. A message produced is routed to a consumer and could locally at the consumer.
 
-## Topics
+### Topics
 
 The concept of topics is too borrowed from other messaging systems. A topic too is an unqualified cell address. Cells writing to topic are called publishers, while cells receiving messages for a topic are called subscribers. In contrast to a named queue, messages published to a topic are received by all subscribers. Thus topics provide a multicasting ability to cells.
 
