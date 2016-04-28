@@ -101,3 +101,4 @@ The configuration of such a setup follows the same approach as above: Each core 
 Care is taken to cleanly register and unregister core domains in a multipath setup to minimize the effect on the running system. Obviously any service that happened to be running in a core domain being shut down will be unavailable and any task that service may have been working on may be lost. Other services will eventually discover such a situation through a timeout.
 
 Without having production experience with such a setup yet (dCache 2.16 has not been released when this was written), our recommendation would be to have two or three core domains.
+
