@@ -21,7 +21,7 @@ There are several different types of routes:
 <dl>Used for named queues.</dl>
 <dt>alias</dt>
 <dl>A rewriting rule.</dl>
-<dt>default<dt>
+<dt>default</dt>
 <dl>Default route if no other route matches.</dl>
 </dl>
 
