@@ -39,6 +39,8 @@ Core domains form a fully connected mesh, that is, each core domain has a tunnel
 
 Satellite domains connect to all core domains.
 
+Other than that, there are no difference between core and satellite domains - they can both host arbitrary dCache services, including none at all.
+
 ### Location manager
 
 The location manager is an implicit service embedded in every dCache domain. The cell is called `lm` and one can interact with each instance through the dCache admin shell. Its task is to establish cell tunnels. 
