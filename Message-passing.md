@@ -1,4 +1,4 @@
-# Message passing, routing and redundancy
+# Message passing
 
 dCache relies heavily on an in-house message passing system called cells. Services in dCache are implemented as cells. Cells run inside domains and cells communicate by passing messages to each other. Domains are connected through cell tunnels which exchange messages over TCP.
 
