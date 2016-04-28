@@ -1,0 +1,79 @@
+# Message passing
+
+dCache relies heavily on an in-house message passing system called cells. Services in dCache are implemented as cells. Cells run inside domains and cells communicate by passing messages to each other. Domains are connected through cell tunnels which exchange messages over TCP.
+
+## Naming and addressing
+
+Domains have a name unique through the dCache installation. Each cell has a unique name within the domain in which it is running. A fully qualified cell address is formed by combining the cell name and the domain name with an at-sign, e.g. `PoolManager@dCacheDomain`. Unqualified addresses either do not have a domain suffix or have a `local` suffix, e.g. `PoolManager@local`. It follows that `local` is an illegal domain name.
+
+## Routing
+
+Each domain has a message routing table. This routing table may be inspected and manipulated through the `System` cell inside that domain. Routing tables are maintained automatically by dCache and there is usually no need to manipulate these manually.
+
+There are several different types of routes:
+
+<dl>
+<dt>domain</dt>
+<dl>Routes to other domains.</dl>
+<dt>topic</dt>
+<dl>Used for publish-subscribe messaging.</dl>
+<dt>queue</dt>
+<dl>Used for named queues.</dl>
+<dt>alias</dt>
+<dl>A rewriting rule.</dl>
+<dt>default<dt>
+<dl>Default route if no other route matches.</dl>
+</dl>
+
+There are a few other route types which are not commonly used.
+
+## Cell tunnels
+
+Tunnels are cells that establish TCP connections to other tunnels. A tunnel may either be listening or connecting. When a connection is established each end adds a domain route to the local routing table allowing messages to the other domain to be routed through this tunnel. When the tunnel cell shuts down the domain route is removed.
+
+## Core and satellite domains
+
+dCache domains are either designated as either core domains or satellite domains in the configuration. Core domains act as message hubs, forwarding messages on behalf of satellite domains. 
+
+Core domains form a fully connected mesh, that is, each core domain has a tunnel cell connecting it to a tunnel cell in another core domain. Lexicographic ordering of the domain name is used to determine which domain connects and which domain listens for a connection.
+
+Satellite domains connect to all core domains.
+
+## Location manager
+
+The location manager is an implicit service embedded in every dCache domain. The cell is called `lm` and one can interact with each instance through the dCache admin shell. Its task is to establish cell tunnels. 
+
+On core domains it will start a cell listening for incoming connections (by default on TCP 11111 - remember to firewall access to this port). Each core domain registers itself in [[Apache Zookeper|zookeeper]].
+
+On satellite domains the location manager watches the ZooKeeper state and whenever a core domain registers itself, all satellites will create tunnel cells connecting to the core.
+
+## Routing manager
+
+Each domain has an embedded routing manager service. The cell is called `RoutingMgr` and one can interact with each instance through the dCache admin shell. Its task is to manage the routing table.
+
+The routing manager monitors the addition and removal of tunnel cells and domain routes. Whenever a domain route is added in a satellite domain, the routing manager adds a corresponding default route. Similarly, whenever a tunnel cell dies, it will remove the installed routes going through that tunnel.
+
+Routing manager instances exchange message with each other to maintain topic and queue routes.
+
+## Queues
+
+The concept of named queues is borrowed from other messaging systems, even though as we will see in a moment the name is slightly misleading in dCache. 
+
+A named queue has an unqualified cell address. Cells writing to a named queue are called producers while cells reading from a named queue are called consumers. A named queue can have multiple producers and multiple consumers, but each message is only consumed by a single cell.
+
+Producers do not need to do anything special to write message to a named queue. Consumers however explicitly have to announce that they want to consume from a queue. When they do this a queue route is installed in the local routing table, allowing messages sent to that queue to be routed to the consumer. The routing manager picks up the new route and forwards this information to other routing managers. In particular a consumer in a satellite domain will cause a corresponding queue route to be installed in all core domains. A consumer in a core domain too will cause queue routes to be installed in satellite domains. Consumers in satellite domains do however not have queue routes in other satellite domains - messages instead follow a default route to a core domain which will know where to route the message.
+
+When several queue routes apply, one is chosen randomly. In this way a certain amount of load balancing is achieved. Note however that no effort is done to perfectly balance the load. Also note that the address space of a named queue and cells is not separate. A cell with the same name as a named queue is legal and if a local cell matches, the message is always delivered locally - i.e. local delivery takes precedence over the routing table.
+
+Many services in dCache consumed messages from a named queue that is the same as their cell name. This way other services do not need to know the fully qualified address of the service and can merely write messages to the named queue.
+
+As may have been apparent from the description above, a named queue is not actually a queue. Besides the inherent latency in the communication, there is no central store of messages and there is no central queue in a named queue. A message produced is routed to a consumer and could locally at the consumer.
+
+## Topics
+
+The concept of topics is too borrowed from other messaging systems. A topic too is an unqualified cell address. Cells writing to topic are called publishers, while cells receiving messages for a topic are called subscribers. In contrast to a named queue, messages published to a topic are received by all subscribers. Thus topics provide a multicasting ability to cells.
+
+Like for named queues, publishers do not need to do anything special before writing a message to a topic. Subscribers need to explicitly announce that they want to subscribe to a topic. When they do, a topic route is added to the local routing table. The routing manager picks up the new route and informs other routing managers about the subscription. In particular routing managers in cores contain topic routes to subscribers in other satellite domains and other core domains. Satellite domains however only contain topic routes to local subscribers. Subscribers in other domains are informed through the default route. 
+
+This difference in routing logic to queue routes stems from the fact that a message to a topic is delivered along all topic routes - as well as one of the default routes. Messages to named queues on the other hand are only routed along one of the queue routes chosen at random.
+
