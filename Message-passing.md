@@ -1,4 +1,4 @@
-# Message passing
+# Message passing, routing and redundancy
 
 dCache relies heavily on an in-house message passing system called cells. Services in dCache are implemented as cells. Cells run inside domains and cells communicate by passing messages to each other. Domains are connected through cell tunnels which exchange messages over TCP.
 
@@ -79,3 +79,25 @@ Like for named queues, publishers do not need to do anything special before writ
 
 This difference in routing logic to queue routes stems from the fact that a message to a topic is delivered along all topic routes - as well as one of the default routes. Messages to named queues on the other hand are only routed along one of the queue routes chosen at random.
 
+
+## Configuration
+
+### Default topology
+
+The default topology is a simple star topology in which dCacheDomain is a core domain and all other domains are satellite domains. Satellite domains locate this core domain through [[ZooKeeper]].
+
+This behavior is defined by the `dcache.broker.scheme` property, which defaults to `cells`.
+
+### Explicit configuration of the core domain
+
+One may alter the default behavior by setting `dcache.broker.scheme` to either `core` or `satellite` to designate the domain as either a core or satellite domain. When this is done there is no longer anything special about the domain name `dCacheDomain` and the core domain can be called whatever fits local naming conventions.
+
+### Multipath cell communication
+
+A simple star topology obviously makes the central message hub a single point of failure. Since dCache 2.16 it is perfectly valid to have multiple core domains. As mentioned above, the core domains form a fully connected mesh. Satellite domains connect to all core domains such that the distance between two satellite domains is never longer than two hops (i.e. a maximum of one intermediate domain).
+
+The configuration of such a setup follows the same approach as above: Each core domain sets `dcache.broker.scheme ` to `core`. Core domains register themselves in ZooKeeper and other domains locate them that way.
+
+Care is taken to cleanly register and unregister core domains in a multipath setup to minimize the effect on the running system. Obviously any service that happened to be running in a core domain being shut down will be unavailable and any task that service may have been working on may be lost. Other services will eventually discover such a situation through a timeout.
+
+Without having production experience with such a setup yet (dCache 2.16 has not been released when this was written), our recommendation would be to have two or three core domains.
