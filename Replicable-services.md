@@ -1,6 +1,6 @@
 *Work in progress*
 
-## Redundant services
+## Replicable services
 
 A multi-server ZooKeeper deployment and multipath cell messaging lay the foundation for redundant services in dCache. This document does not provide any information on specific services, but we do outline how the above features are used by dCache to provide redundant services.
 
