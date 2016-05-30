@@ -4,4 +4,4 @@ Welcome to the dcache wiki!
 
 * [[ZooKeeper in dCache|zookeeper]]
 * [[Message passing]]
-* [[Redundant services]]
+* [[Replicable services]]
