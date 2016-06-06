@@ -125,7 +125,7 @@ Once a pool group is defined as resilient, it will become "visible" to the `Resi
 A pool may belong to **only one** resilient group, though it can belong to any number of non-resilient groups as well. When the `Resilience` service selects a location for an additional copy, it does so from within the resilient pool group of the file's source location.
 
 ***
-    WARNING:  be careful when redefining a pool group by removing its resilient flag.  
+    WARNING:  Be careful when redefining a pool group by removing its resilient flag.  
               (This is not possible, as a safety precaution, using an admin command; 
               it requires manual modification and reloading of the poolmanager 
               configuration file.)  Doing so makes all files on all pools in that 
@@ -133,25 +133,50 @@ A pool may belong to **only one** resilient group, though it can belong to any n
               indefinitely "pinned" or sticky, and thus not susceptible to garbage 
               collection.
 ***
-    BEST PRACTICE:  migrate/drain pools in a resilient pool group before changing the group's 
+    BEST PRACTICE:  Drain pools in a resilient pool group before changing the group's 
                     resilience flag.
 ***
 
 ##### Defining a resilient storage unit
 
-There are two attributes for a storage unit which pertain to resilience.
+There are two attributes which pertain to resilience.
 
-1. `required` defines the number of copies files of this unit should receive.
-2. `onlyOneCopyPer` takes a comma-delimited list of pool tag names; it indicates that copies must be partitioned among pools such that each replica has a distinct value for each of the tags names in the list.
+1. `required` defines the number of copies files of this unit should receive (default is 1).
+2. `onlyOneCopyPer` takes a comma-delimited list of pool tag names; it indicates that copies must be partitioned among pools such that each replica has a distinct value for each of the tags names in the list (default is undefined).
 
-For instance, to create a storage unit requiring two copies, each on a different host, one would do something like this:
+To create, for instance, a resilient storage unit requiring two copies, each on a different host, one would do something like this:
 
     psu create unit -store test:resilient1@osm
     psu set storage unit test:resilient1@osm -required=2 -onlyOneCopyPer=hostname
 
-This example assumes that the pool layout has also configured the pools with appropriate `hostname` tag.
+This example assumes that the pool layout has also configured the pools with the appropriate `hostname` tag and value.
 
 ##### Configuration Example
 
-This example demonstrates the setup for a single resilient pool, pool group and storage unit.  The usual procedure for linking pools, pool groups and units continues to apply.
+The following demonstrates the setup for a single resilient pool, pool group and storage unit.  The usual procedure for linking pools, pool groups and units continues to apply.
+
+    psu create unit -store test:resilient1@osm
+    psu set storage unit test:resilient1@osm -required=2 -onlyOneCopyPer=hostname
+
+    psu create ugroup resilient1-units
+    psu addto ugroup resilient1-units test:resilient1@osm
+
+    psu create pool resilient1-pool1
+
+    psu create pgroup resilient1-pools -resilient
+    psu addto pgroup resilient1-pools resilient1-pool1
+
+    psu create link resilient1-link resilient1-units ...
+    psu add link resilient1-link resilient1-pools
+
+##### Setting the directory tags
+
+To continue with the above example, the tags which would be minimally required in the directories pointing to this storage unit are:
+
+    .(tag)(AccessLatency): ONLINE
+    .(tag)(sGroup): resilient1
+
+#### Pool Sharing
+
+It is possible to share pools between a resilient group and a group backed by an HSM.  The files can be mixed, and the HSM files will not be replicated.  This diagram illustrates a simple example:
 
