@@ -4,15 +4,60 @@ With version 2.16, dCache introduces a new service for creating and managing mul
 
 ### The (original) Replica Manager: history and limitations
 
-Early on in its development, dCache sought to provide for file durability and availability in the absence of a tertiary storage system.  The Replica Manager, or replica service, was created for this purpose.  It used pool-to-pool (p2p) copying to guarantee that the number of locations, or "replicas", for new files met at least a default minimum (2).  It would maintain this minimum by creating additional copies should one or more pools containing that file become unreadable, and by eliminating extra (or redundant) replicas when the old locations once again became accessible.  The manager relied on a special pool group in order to distinguish pools under its control from the rest of the dCache installation; thanks to this partitioning, dCache could be run in what was referred to as "hybrid" mode, with replication coexisting alongside back-end storage and retrieval.
+Early on in its development, dCache sought to provide for file durability and availability in the absence of a tertiary storage system.  The `Replica Manager`, or replica service, was created for this purpose.  It used pool-to-pool (`p2p`) copying to guarantee that the number of locations, or "replicas", for new files met at least a default minimum (2).  It would maintain this minimum by creating additional copies should one or more pools containing that file become unreadable, and by eliminating extra (or redundant) replicas when the old locations once again became accessible.  The manager relied on a special pool group in order to distinguish pools under its control from the rest of the dCache installation; thanks to this partitioning, dCache could be run in what was referred to as "hybrid" mode, with replication coexisting alongside back-end storage and retrieval.
 
-While improvements and fixes have been applied to the Replica Manager, there has been no significant modification since 2007.  In particular, this service utilizes a rather heavyweight set of database tables; since it was written prior to the inception of the Chimera namespace, much of this data now ends up being a duplication of what is stored there.  Moreover, the Replica Manager's tables are populated by querying the pool repositories, which is not as reliable a source of information as the namespace.
+While improvements and fixes have been applied to the `Replica Manager`, there has been no significant modification since 2007.  In particular, this service utilizes a rather heavyweight set of database tables; since it was written prior to the inception of the `Chimera` namespace, much of this data now ends up being a duplication of what is stored there.  Moreover, the `Replica Manager`'s tables are populated by querying the pool repositories, which is not as reliable a source of information as the namespace.
 
 The manager handles only `NEARLINE` files that are prevented from being stored to tape by using the `lsf=precious` setting on all pools in the "resilient" pool group under its control.  This pool setting has now been superseded by the `RetentionPolicy` and `AccessLatency` concepts. It is thus a legacy option and replication should not be based on it; furthermore, defining replication in terms of pool configuration is intrinsically incorrect to begin with.
 
 Finally, there is a certain brittleness both in the way the manager defines replication requirements, and in its ability to satisfy them.  First, replication is determined by a global range (minimum <= N <= maximum) for _all_ files in the pool group.  Second, the manager does not handle more than one such group. To simulate the existence of multiple such groups, it is necessary to run as many managers as the pool groups one wishes to make resilient.
 
-### Resilience: Requirements and Design
+### Resilience: A complete redesign
 
-There continues to be a need to provide for file replication inside of dCache, and to make use of it within a broader set of Quality-Of-Service requirements. It was therefore desirable to re-evaluate how replication requirements should be defined and met. These considerations led to the decision to re-implement this service from scratch.  In order to distinguish it from the older service, we call it simply "Resilience".
+There continues to be a need to provide for file replication inside of dCache, and to make use of it within a broader set of Quality-of-Service requirements. It was therefore desirable to re-evaluate how replication requirements should be defined and met. These considerations led to the decision to re-implement this service from scratch.  In order to distinguish it from the older service, we call it simply "Resilience".
+
+#### Principal Features
+
+1. There is no database to maintain.
+2. A single resilience instance handles multiple sets of resilience constraints.
+3. No special pool configuration (other than including a pool in a resilient pool group) is needed.
+   1. pools do not require `lfs=precious` to work.
+   2. replicas are required to be `ONLINE`, not `precious`, and so are not prohibited from being written to pools which are also backed by a tertiary storage system.
+
+These three features fundamentally distinguish the new `Resilience` service from the old `Replica Manager`.  
+
+The new service continues to exercise the same vigilance over file location accessibility as before:
+
+#### Retained Features
+
+1.  New files are handled by intercepting cache location messages relayed by `PnfsManager`.
+2.  Pool status changes trigger either the creation of missing copies or the removal of redundant ones.
+3.  The pools in the resilient groups are periodically scanned in order to assure replica consistency and to retry copying of any files which may not have been replicated previously.
+4.  The state of the Resilience service is recoverable if the service itself goes offline and is then restarted.
+5.  Replication can be suppressed on individual pools of a resilient group.
+
+(2) now takes place by comparing the new state of the `PoolMonitor`, pushed to the Resilience service by the `PoolManager` every 30 seconds, with the previous one.  (5) is done via a command on the pool (see below).
+
+The following features are either extensions or refinements of old ones: 
+
+#### Additional Features
+
+1. Resilience constraints are now defined in terms of **storage units**, not pool groups:
+   1. The `required` attribute is used to establish the number of copies for all files in that unit.
+   2. The `oneCopyPer` attribute is used to partition copies among pools on the basis of pool tags.
+2. Resilience constraints, along with pool membership in resilient groups, can be redefined without requiring a service restart.
+3. Broken or corrupt replicas are handled by removal and recopying when this is possible.
+4. An alarm is raised when there is a fatal replication error.
+5. Copies resulting in non-fatal failures can be retried (this is configurable).
+6. A rich set of admin commands for monitoring and diagnostics, as well as for manually adjusting replicas or initiating pool scans, is provided.
+
+The first point is treated in more detail below; (1.ii) is a generalization of the `Replica Manager`'s global property for disallowing multiple copies of a file on the same host.  With regard to (2), changes in the composition of pool groups or to the constraints expressed for a storage unit will trigger a re-scan of the pools involved in the change (unless resilience is suppressed on those pools).  If changes to (1.ii) are made, this may also trigger a redistribution of files in the storage unit.  Retrying of failed copies is best-effort, and is repeated during periodic pool scanning should the original retry also fail.
+
+#### Some Remarks on implementation
+
+The new service is more fully integrated with other dCache services.  As noted above, it now has access to the entire `PoolManager` state through periodic updates from that service.  It also accesses the namespace (`Chimera`) database directly for information on file locations.  Finally, it makes use of the full-featured support for `p2p` provided by the migration module which runs on the pools.
+
+As before, resilience is a self-contained dCache cell or service which may be run in the same domain as other services, or by itself in a separate domain.  The service can also be disabled and re-enabled via an admin command without stopping and restarting the entire domain.  Running `Resilience` does not affect the performance of other services, particularly `PnfsManager` and `PoolManager`.
+
+In re-implementing this service, scalability has been a foremost concern.
 
