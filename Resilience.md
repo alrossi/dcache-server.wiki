@@ -1,14 +1,14 @@
 ## The New Resilience Service
 
-With version 2.16, dCache introduces a new service for creating and managing multiple permanent copies of a file.  This **Resilience** service is intended to replace the **Replica Manager** (see the _dCache Book_, [Chapter II.6](https://www.dcache.org/manuals/Book-2.14/config/cf-repman-fhs.shtml)).  While the latter continues to remain available in 2.16, it is considered deprecated.  Users are encouraged to adopt the Resilience service as soon as possible, as the Replica Manager will eventually be eliminated.
+With version 2.16, dCache introduces a new service for creating and managing multiple permanent copies of a file.  This **`Resilience`** service is intended to replace the **`Replica Manager`** (see the _dCache Book_, [Chapter II.6](https://www.dcache.org/manuals/Book-2.14/config/cf-repman-fhs.shtml)).  While the latter continues to remain available in 2.16, it is considered deprecated.  Users are encouraged to adopt the `Resilience` service as soon as possible, as the `Replica Manager` will eventually be eliminated.
 
 ### The (original) Replica Manager: history and limitations
 
 Early on in its development, dCache sought to provide for file durability and availability in the absence of a tertiary storage system.  The `Replica Manager`, or replica service, was created for this purpose.  It used pool-to-pool (`p2p`) copying to guarantee that the number of locations, or "replicas", for new files met at least a default minimum (2).  It would maintain this minimum by creating additional copies should one or more pools containing that file become unreadable, and by eliminating extra (or redundant) replicas when the old locations once again became accessible.  The manager relied on a special pool group in order to distinguish pools under its control from the rest of the dCache installation; thanks to this partitioning, dCache could be run in what was referred to as "hybrid" mode, with replication coexisting alongside back-end storage and retrieval.
 
-While improvements and fixes have been applied to the `Replica Manager`, there has been no significant modification since 2007.  In particular, this service utilizes a rather heavyweight set of database tables; since it was written prior to the inception of the `Chimera` namespace, much of this data now ends up being a duplication of what is stored there.  Moreover, the `Replica Manager`'s tables are populated by querying the pool repositories, which is not as reliable a source of information as the namespace.
+While improvements and fixes have been applied to the `Replica Manager`, there has been no significant modification since 2007.  In particular, this service utilizes a rather heavyweight set of database tables; with the subsequent adoption of `Chimera`, much of the data stored by the `Replica Manager` now ends up being a duplication of what is stored in the namespace.  Moreover, the `Replica Manager`'s tables are populated by querying the pool repositories, which is not as reliable a source of information.
 
-The manager handles only `NEARLINE` files that are prevented from being stored to tape by using the `lsf=precious` setting on all pools in the "resilient" pool group under its control.  This pool setting has now been superseded by the `RetentionPolicy` and `AccessLatency` concepts. It is thus a legacy option and replication should not be based on it; furthermore, defining replication in terms of pool configuration is intrinsically incorrect to begin with.
+The manager handled only `precious` files, prevented from being stored to tape by using the `lsf=precious` setting on all pools in the "resilient" pool group under its control.  This pool setting has now been superseded by the `RetentionPolicy` and `AccessLatency` concepts. It is thus a legacy option and replication should not be based on it; furthermore, defining replication in terms of pool configuration is intrinsically incorrect to begin with.
 
 Finally, there is a certain brittleness both in the way the manager defines replication requirements, and in its ability to satisfy them.  First, replication is determined by a global range (minimum <= N <= maximum) for _all_ files in the pool group.  Second, the manager does not handle more than one such group. To simulate the existence of multiple such groups, it is necessary to run as many managers as the pool groups one wishes to make resilient.
 
@@ -33,10 +33,10 @@ The new service continues to exercise the same vigilance over file location acce
 1.  New files are handled by intercepting cache location messages relayed by `PnfsManager`.
 2.  Pool status changes trigger either the creation of missing copies or the removal of redundant ones.
 3.  The pools in the resilient groups are periodically scanned in order to assure replica consistency and to retry copying of any files which may not have been replicated previously.
-4.  The state of the Resilience service is recoverable if the service itself goes offline and is then restarted.
+4.  In-flight or queued file operations are recoverable if the service itself goes offline and is then restarted.
 5.  Replication can be suppressed on individual pools of a resilient group.
 
-(2) now takes place by comparing the new state of the `PoolMonitor`, pushed to the Resilience service by the `PoolManager` every 30 seconds, with the previous one.  (5) is done via a command on the pool (see below).
+(2) now takes place by comparing the new state of the `PoolMonitor`, pushed to the `Resilience` service by the `PoolManager` every 30 seconds, with the previous one.  (5) is done via a command on the pool (see below).
 
 The following features are either extensions or refinements of old ones: 
 
@@ -57,17 +57,17 @@ The first point is treated in more detail below; (1.ii) is a generalization of t
 
 As before, `Resilience` is a self-contained dCache cell or service which may be run in the same domain as other services, or by itself in a separate domain.  It can also be disabled and re-enabled via an admin command without stopping and restarting the entire domain.
 
-The new service is more fully integrated with other dCache services.  As noted above, it now has access to the entire `PoolManager` state through periodic updates from that service.  It also accesses the namespace (`Chimera`) database directly for information on file locations.  Finally, it makes use of the full-featured support for `p2p` provided by the migration module which runs on the pools.  Running `Resilience` does not, however, affect the performance of other services such as `PnfsManager` and `PoolManager`, whose efficiency is crucial to the normal functioning of a dCache installation.
+The new service is more fully integrated with other dCache services.  As noted above, it now has access to the entire `PoolManager` state through periodic updates from that service.  It also accesses the namespace (`Chimera`) database directly for information on file locations.  For `p2p` copying, it makes use of the full-featured support furnished by the migration module which runs on the pools.  Running `Resilience` does not, however, affect the performance of other services such as `PnfsManager` and `PoolManager`, whose efficiency is crucial to the normal functioning of a dCache installation.
 
 In re-implementing this service, scalability has been a foremost concern, particularly since it now keeps all state in memory.  The service has been repeatedly stress tested on an installation of approximately 100 pools, with the number of files on each reaching more than 1 million, and ingest rates exceeding 600HZ.  With the increase in number of operations, performance has not been observed to degrade due to internal factors, though it is susceptible, as would be expected, to such things as the size of the namespace, load on the pools and network.
 
 We have also paid some attention to questions of fairness and anti-starvation.  For a large system, a pool scan can queue up millions of operations.  We have attempted to balance work between the handling of these scanned files and newly created ones, such that some progress is always being made on both.  We have also adopted the policy of preferring the availability of at least two copies, promoting to the head of the waiting list operations on files with currently only one replica, and re-queueing the operation for any additional copies required.
 
-Since state is maintained in memory, we have provided for the periodic check-pointing of the main operation table to a file which can be read back in at startup.  To avoid costly locking, this check-pointing is therefore not "lossless", but this is compensated for by the periodic verification done on the pools.
+Since state is maintained in memory, we have provided for the periodic check-pointing of the main operation table to a file which can be read back in at startup.  To avoid costly locking, this check-pointing is not guaranteed to be "lossless", but this is compensated for by the periodic verification done on the pools.
 
 ##### Operation concurrency
 
-1.  File operations of course run concurrently; however, operations are serialized with respected to logical file (`pnfsid`) – that is, only one copy or remove for a given file id is running at a given time.  
+1.  File operations of course run concurrently; however, operations are serialized with respect to logical file (`pnfsid`) – that is, only one copy or remove for a given file id is running at a given time.  
 2.  Pool scans also run concurrently.  When separate pool scans request operations on the same file, the operation count for that file is simply incremented.  File information and pool information is refreshed for each pass of the operation, so the operation will only run as many times as is necessary to fulfill the resilience requirements for that file.
 3.  For both file and pool operations, there are obviously diminishing returns on performance if the concurrency is set too high.  An explanation of the relevant parameters is given in the `resilience.properties` file, should further tuning be necessary or desirable (defaults are already set based on the benchmark testing we have conducted).
 
@@ -78,7 +78,7 @@ Since state is maintained in memory, we have provided for the periodic check-poi
 
 The service can be run out of the box.  All that is required is to include it in some domain.
 
-`Resilience` communicates directly with chimera, so `chimera.db.host` should be set explicitly if `Resilience` is not running on the same host as the database.
+`Resilience` communicates directly with `Chimera`, so `chimera.db.host` should be set explicitly if `Resilience` is not running on the same host as the database.
 
     [someDomain/resilience]
     chimera.db.host=<host-where-chimera-runs>
@@ -142,7 +142,7 @@ A pool may belong to **only one** resilient group, though it can belong to any n
 There are two attributes which pertain to resilience.
 
 1. `required` defines the number of copies files of this unit should receive (default is 1).
-2. `onlyOneCopyPer` takes a comma-delimited list of pool tag names; it indicates that copies must be partitioned among pools such that each replica has a distinct value for each of the tags names in the list (default is undefined).
+2. `onlyOneCopyPer` takes a comma-delimited list of pool tag names; it indicates that copies must be partitioned among pools such that each replica has a distinct value for each of the tag names in the list (default is undefined).
 
 To create, for instance, a resilient storage unit requiring two copies, each on a different host, one would do something like this:
 
@@ -186,7 +186,7 @@ Because `Resilience` checks whether the `AccessLatency` attribute is `ONLINE`, t
 
 #### Cached files on resilient pools
 
-On pools belonging to a resilient group, any copies which are simply `cached` (without a permanent sticky bit set by the system) are assumed to be from files whose `AccessLatency` is `NEARLINE` (residing on the pool as a consequence of pool sharing).  On the other hand, the `Resilience` service checks that every ONLINE file written to a resilient pool has a sticky bit owned by the system, adding one if it doesn't already exist.
+On pools belonging to a resilient group, any copies which are simply `cached` (without a permanent sticky bit set by the system) are assumed to be from files whose `AccessLatency` is `NEARLINE` (residing on the pool as a consequence of pool sharing).  On the other hand, the `Resilience` service checks that every `ONLINE` file written to a resilient pool has a sticky bit owned by the system, adding one if it doesn't already exist.
 
 When a file is originally written to a pool, `ONLINE` actually translates into "**C + X**" in the pool repository, i.e., `cached` + (system-owned) `sticky`.  How, then, could a cached copy of an `ONLINE` file appear on a pool without this sticky bit set in the first place?  
 
@@ -201,7 +201,7 @@ Pool-to-pool copying, especially of temporary replicas (such as during hot repli
  
 #### Resilience and rebalancing
 
-Rebalancing should be required less often on resilient pools; but if you should decide to rebalance a resilience pool group, be sure to disable resilience.  One can do this on a pool-by-pool basis,
+Rebalancing should be required less often on resilient pools; but if you should decide to rebalance a resilient pool group, be sure to disable resilience.  One can do this on a pool-by-pool basis,
 
     \s poolname[,poolname ...] pool suppress resilience on
     \s poolname[,poolname ...] save
