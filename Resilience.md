@@ -100,8 +100,40 @@ A **resilient file** is one whose `AccessLatency` is `ONLINE` and which belongs 
 
 A **resilient storage unit** is one where the `required` (copies) attribute is set to a value greater than 1 (the default).  
 
-A **resilient storage unit** must be linked to a **resilient pool group** (and cannot be linked to a non-resilient group).  Resilient pool groups can, on the other hand, also contain non-resilient storage units.
+A **resilient storage unit** must be linked to a **resilient pool group** (and cannot be linked to a non-resilient group; attempting to do so will raise a configuration exception).  Resilient pool groups can, on the other hand, also contain non-resilient storage units.
 
-For this reason, resilient files will always be found on **resilient pools** (belonging to a **resilient pool group**), though not all files on resilient pools are necessarily resilient (see below concerning shared pools).
+For this reason, resilient files will always be found on **resilient pools** (belonging to a **resilient pool group**), though once again, not all files on resilient pools are necessarily resilient (see below concerning shared pools).
 
 Note that a file's `RetentionPolicy` is not limited to `REPLICA` in order for it to qualify as resilient; one may have `CUSTODIAL` files which are also given permanent on-disk copies (though this would be a rather unusual scenario).
+
+#### Setting up resilience
+
+To have a fully functioning resilient installation, you must take the following steps:
+
+1.  Define one or more resilient pool groups.
+2.  Define one or more resilient storage units, and link them to a resilient group or groups.
+3.  Create the namespace directories where these files will reside, with the necessary tags.
+
+##### Defining a resilient pool group
+
+To make a pool group resilient, simply add the '`-resilient`' flag in `poolmanager.conf`:
+
+    psu create pgroup resilient-group -resilient
+
+Once a pool group is defined as resilient, it will become "visible" to the Resilience service.
+
+A pool may belong to **only one** resilient group, though it can belong to any number of non-resilient groups as well. When the Resilience service selects a location for an additional copy, it does so from within the resilient pool group of the file's source location.
+
+***
+    WARNING:  be careful when redefining a pool group by removing its resilient flag.  
+              (This is not possible, as a safety precaution, using an admin command; 
+              it requires manual modification and reloading of the poolmanager configuration file.) 
+              Doing so makes all files on all pools in that group no longer considered to be resilient; 
+              they will, however, remain indefinitely "pinned" or sticky, and thus not susceptible 
+              to garbage collection.
+    
+    BEST PRACTICE:  migrate/drain pools in a resilient pool group before changing the group's 
+                    resilience flag.
+***
+
+
