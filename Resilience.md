@@ -67,7 +67,41 @@ Since state is maintained in memory, we have provided for the periodic check-poi
 
 ##### Operation concurrency
 
-1.  Multiple file operations of course run concurrently; however, operations are serialized with respected to logical file (`pnfsid`) – that is, only one copy or remove for a given file id is running at a given time.  
-2.  Multiple pool scans can run concurrently.  When separate pool scans request operations on the same file, the operation count for that file is simply incremented.  File information and pool information is refreshed for each pass of the operation, so the operation will only run as many times as is necessary to fulfill the resilience requirements for that file.
-3.  For both file and pool operations, there are obviously diminishing returns on performance if the concurrency is set too high.  An explanation of the relevant parameters is given in the resilience.properties file, should further tuning be necessary or desirable (defaults are already set based on the benchmark testing we have conducted).
+1.  File operations of course run concurrently; however, operations are serialized with respected to logical file (`pnfsid`) – that is, only one copy or remove for a given file id is running at a given time.  
+2.  Pool scans also run concurrently.  When separate pool scans request operations on the same file, the operation count for that file is simply incremented.  File information and pool information is refreshed for each pass of the operation, so the operation will only run as many times as is necessary to fulfill the resilience requirements for that file.
+3.  For both file and pool operations, there are obviously diminishing returns on performance if the concurrency is set too high.  An explanation of the relevant parameters is given in the `resilience.properties` file, should further tuning be necessary or desirable (defaults are already set based on the benchmark testing we have conducted).
 
+
+### Configuring the new Resilience Service
+
+#### How to activate resilience
+
+The service can be run out of the box.  All that is required is to include it in some domain.
+
+`Resilience` communicates directly with chimera, so `chimera.db.host` should be set explicitly if `Resilience` is not running on the same host as the database.
+
+    [someDomain/resilience]
+    chimera.db.host=<host-where-chimera-runs>
+
+#### Memory requirements
+
+While it is possible to run resilience in the same domain as other services, memory requirements for resilience handling are fairly substantial, particularly for large installations.
+
+***
+     BEST PRACTICE: We recommend at least 8GB of JMV heap be allocated; 16GB is preferable.
+                    Be sure to allow enough memory for the entire domain.
+*** 
+
+Whenever feasible, it is recommended to give `Resilience` its own domain. 
+
+#### Some definitions
+
+A **resilient file** is one whose `AccessLatency` is `ONLINE` and which belongs to a **resilient storage unit**. 
+
+A **resilient storage unit** is one where the `required` (copies) attribute is set to a value greater than 1 (the default).  
+
+A **resilient storage unit** must be linked to a **resilient pool group** (and cannot be linked to a non-resilient group).  Resilient pool groups can, on the other hand, also contain non-resilient storage units.
+
+For this reason, resilient files will always be found on **resilient pools** (belonging to a **resilient pool group**), though not all files on resilient pools are necessarily resilient (see below concerning shared pools).
+
+Note that a file's `RetentionPolicy` is not limited to `REPLICA` in order for it to qualify as resilient; one may have `CUSTODIAL` files which are also given permanent on-disk copies (though this would be a rather unusual scenario).
