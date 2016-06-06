@@ -181,3 +181,5 @@ To continue with the above example, the tags which would be minimally required i
 It is possible to share pools between a resilient group and a group backed by an HSM.  The files can be mixed, and the HSM files will not be replicated.  This diagram illustrates a simple example:
 
 ![Pool Sharing](https://drive.google.com/file/d/0B00c8f7eWLveTHpkSUlMS0JfWHM/view?usp=sharing)
+
+Because the resilience service checks that the `AccessLatency` attribute is `ONLINE`, `NEARLINE` files are ignored.  This pertains to pool scans as well.  Thus 1A, 2A and 3A can contain both replicas and cached copies.
