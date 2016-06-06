@@ -180,4 +180,4 @@ To continue with the above example, the tags which would be minimally required i
 
 It is possible to share pools between a resilient group and a group backed by an HSM.  The files can be mixed, and the HSM files will not be replicated.  This diagram illustrates a simple example:
 
-![](https://drive.google.com/file/d/0B00c8f7eWLveTHpkSUlMS0JfWHM/view?usp=sharing)
+[image](https://drive.google.com/file/d/0B00c8f7eWLveTHpkSUlMS0JfWHM/view?usp=sharing)
