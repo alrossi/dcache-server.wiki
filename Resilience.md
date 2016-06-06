@@ -183,3 +183,38 @@ It is possible to share pools between a resilient group and a group backed by an
 ![Pool Sharing](https://github.com/alrossi/dcache-testing/blob/master/config/pool-sharing.png)
 
 Because `Resilience` checks whether the `AccessLatency` attribute is `ONLINE`, the `NEARLINE` files belonging to `hsmunit` are ignored.  This pertains to pool scans as well.  Thus 1A, 2A and 3A can contain both replicas and cached copies.
+
+#### Cached files on resilient pools
+
+On pools belonging to a resilient group, any copies which are simply `cached` (without a permanent sticky bit set by the system) are assumed to be from files whose `AccessLatency` is `NEARLINE` (residing on the pool as a consequence of pool sharing).  On the other hand, the `Resilience` service checks that every ONLINE file written to a resilient pool has a sticky bit owned by the system, adding one if it doesn't already exist.
+
+When a file is originally written to a pool, `ONLINE` actually translates into "**C + X**" in the pool repository, i.e., `cached` + (system-owned) `sticky`.  How, then, could a cached copy of an `ONLINE` file appear on a pool without this sticky bit set in the first place?  
+
+* by a manual p2p copy via an admin command (**why would you want to do that?**)
+* by replication across links
+
+Pool-to-pool copying, especially of temporary replicas (such as during hot replication), does not _necessarily_ reproduce the source's sticky flags. Resilience guards against leaving such files without a sticky bit, because otherwise the counting procedure it utilizes to maintain the correct number of replicas for a file would be rendered less efficient.
+
+***
+    BEST PRACTICE:  Hot replication should be turned off on resilient pools.
+***
+ 
+#### Resilience and rebalancing
+
+Rebalancing should be required less often on resilient pools; but if you should decide to rebalance a resilience pool group, be sure to disable resilience.  One can do this on a pool-by-pool basis,
+
+    \s poolname[,poolname ...] pool suppress resilience on
+    \s poolname[,poolname ...] save
+
+or by globally disabling resilience itself (this of course would stop resilience from processing other resilient groups as well):
+
+    \s Resilience disable strict
+
+Note that the suppression of resilience only survives a pool restart if you also `save` the setup (as above). 
+
+***
+    BEST PRACTICE:  Disable resilience or suppress resilience on the pertinent pools before doing a rebalance.
+***
+
+#### Resilience home
+
