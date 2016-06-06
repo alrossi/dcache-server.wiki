@@ -55,9 +55,19 @@ The first point is treated in more detail below; (1.ii) is a generalization of t
 
 #### Some remarks on implementation
 
-The new service is more fully integrated with other dCache services.  As noted above, it now has access to the entire `PoolManager` state through periodic updates from that service.  It also accesses the namespace (`Chimera`) database directly for information on file locations.  Finally, it makes use of the full-featured support for `p2p` provided by the migration module which runs on the pools.
+As before, `Resilience` is a self-contained dCache cell or service which may be run in the same domain as other services, or by itself in a separate domain.  It can also be disabled and re-enabled via an admin command without stopping and restarting the entire domain.
 
-As before, resilience is a self-contained dCache cell or service which may be run in the same domain as other services, or by itself in a separate domain.  The service can also be disabled and re-enabled via an admin command without stopping and restarting the entire domain.  Running `Resilience` does not affect the performance of other services, particularly `PnfsManager` and `PoolManager`.
+The new service is more fully integrated with other dCache services.  As noted above, it now has access to the entire `PoolManager` state through periodic updates from that service.  It also accesses the namespace (`Chimera`) database directly for information on file locations.  Finally, it makes use of the full-featured support for `p2p` provided by the migration module which runs on the pools.  Running `Resilience` does not, however, affect the performance of other services such as `PnfsManager` and `PoolManager`, whose efficiency is crucial to the normal functioning of a dCache installation.
 
-In re-implementing this service, scalability has been a foremost concern.
+In re-implementing this service, scalability has been a foremost concern, particularly since it now keeps all state in memory.  The service has been repeatedly stress tested on an installation of approximately 100 pools, with the number of files on each reaching more than 1 million, and ingest rates exceeding 600HZ.  With the increase in number of operations, performance has not been observed to degrade due to internal factors, though it is susceptible, as would be expected, to such things as the size of the namespace, load on the pools and network.
+
+We have also paid some attention to questions of fairness and anti-starvation.  For a large system, a pool scan can queue up millions of operations.  We have attempted to balance work between the handling of these scanned files and newly created ones, such that some progress is always being made on both.  We have also adopted the policy of preferring the availability of at least two copies, promoting to the head of the waiting list operations on files with currently only one replica, and re-queueing the operation for any additional copies required.
+
+Since state is maintained in memory, we have provided for the periodic check-pointing of the main operation table to a file which can be read back in at startup.  To avoid costly locking, this check-pointing is therefore not "lossless", but this is compensated for by the periodic verification done on the pools.
+
+##### Operation concurrency
+
+1.  Multiple file operations of course run concurrently; however, operations are serialized with respected to logical file (`pnfsid`) – that is, only one copy or remove for a given file id is running at a given time.  
+2.  Multiple pool scans can run concurrently.  When separate pool scans request operations on the same file, the operation count for that file is simply incremented.  File information and pool information is refreshed for each pass of the operation, so the operation will only run as many times as is necessary to fulfill the resilience requirements for that file.
+3.  For both file and pool operations, there are obviously diminishing returns on performance if the concurrency is set too high.  An explanation of the relevant parameters is given in the resilience.properties file, should further tuning be necessary or desirable (defaults are already set based on the benchmark testing we have conducted).
 
