@@ -53,7 +53,7 @@ The following features are either extensions or refinements of old ones:
 
 The first point is treated in more detail below; (1.ii) is a generalization of the `Replica Manager`'s global property for disallowing multiple copies of a file on the same host.  With regard to (2), changes in the composition of pool groups or to the constraints expressed for a storage unit will trigger a re-scan of the pools involved in the change (unless resilience is suppressed on those pools).  If changes to (1.ii) are made, this may also trigger a redistribution of files in the storage unit.  Retrying of failed copies is best-effort, and is repeated during periodic pool scanning should the original retry also fail.
 
-#### Some Remarks on implementation
+#### Some remarks on implementation
 
 The new service is more fully integrated with other dCache services.  As noted above, it now has access to the entire `PoolManager` state through periodic updates from that service.  It also accesses the namespace (`Chimera`) database directly for information on file locations.  Finally, it makes use of the full-featured support for `p2p` provided by the migration module which runs on the pools.
 
