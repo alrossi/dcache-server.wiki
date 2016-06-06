@@ -44,7 +44,7 @@ The following features are either extensions or refinements of old ones:
 
 1. Resilience constraints are now defined in terms of **storage units**, not pool groups:
    1. The `required` attribute is used to establish the number of copies for all files in that unit.
-   2. The `oneCopyPer` attribute is used to partition copies among pools on the basis of pool tags.
+   2. The `onlyOneCopyPer` attribute is used to partition copies among pools on the basis of pool tags.
 2. Resilience constraints, along with pool membership in resilient groups, can be redefined without requiring a service restart.
 3. Broken or corrupt replicas are handled by removal and recopying when this is possible.
 4. An alarm is raised when there is a fatal replication error.
@@ -116,24 +116,42 @@ To have a fully functioning resilient installation, you must take the following 
 
 ##### Defining a resilient pool group
 
-To make a pool group resilient, simply add the '`-resilient`' flag in `poolmanager.conf`:
+To make a pool group resilient, simply add the '`-resilient`' flag; e.g., in `poolmanager.conf`:
 
     psu create pgroup resilient-group -resilient
 
-Once a pool group is defined as resilient, it will become "visible" to the Resilience service.
+Once a pool group is defined as resilient, it will become "visible" to the `Resilience` service.
 
-A pool may belong to **only one** resilient group, though it can belong to any number of non-resilient groups as well. When the Resilience service selects a location for an additional copy, it does so from within the resilient pool group of the file's source location.
+A pool may belong to **only one** resilient group, though it can belong to any number of non-resilient groups as well. When the `Resilience` service selects a location for an additional copy, it does so from within the resilient pool group of the file's source location.
 
 ***
     WARNING:  be careful when redefining a pool group by removing its resilient flag.  
               (This is not possible, as a safety precaution, using an admin command; 
-              it requires manual modification and reloading of the poolmanager configuration file.) 
-              Doing so makes all files on all pools in that group no longer considered to be resilient; 
-              they will, however, remain indefinitely "pinned" or sticky, and thus not susceptible 
-              to garbage collection.
-    
+              it requires manual modification and reloading of the poolmanager 
+              configuration file.)  Doing so makes all files on all pools in that 
+              group no longer considered to be resilient;  they will, however, remain 
+              indefinitely "pinned" or sticky, and thus not susceptible to garbage 
+              collection.
+***
     BEST PRACTICE:  migrate/drain pools in a resilient pool group before changing the group's 
                     resilience flag.
 ***
 
+##### Defining a resilient storage unit
+
+There are two attributes for a storage unit which pertain to resilience.
+
+1. `required` defines the number of copies files of this unit should receive.
+2. `onlyOneCopyPer` takes a comma-delimited list of pool tag names; it indicates that copies must be partitioned among pools such that each replica has a distinct value for each of the tags names in the list.
+
+For instance, to create a storage unit requiring two copies, each on a different host, one would do something like this:
+
+    psu create unit -store test:resilient1@osm
+    psu set storage unit test:resilient1@osm -required=2 -onlyOneCopyPer=hostname
+
+This example assumes that the pool layout has also configured the pools with appropriate `hostname` tag.
+
+##### Configuration Example
+
+This example demonstrates the setup for a single resilient pool, pool group and storage unit.  The usual procedure for linking pools, pool groups and units continues to apply.
 
