@@ -216,7 +216,7 @@ Note that the suppression of resilience only survives a pool restart if you also
     BEST PRACTICE:  Disable resilience or suppress resilience on the pertinent pools before doing a rebalance.
 ***
 
-#### Resilience home
+### Resilience home
 
 On the host where `Resilience` is running, you will see several files in the `resilience.home` directory (`/var/lib/dcache/resilience` by default):
 
@@ -227,17 +227,17 @@ On the host where `Resilience` is running, you will see several files in the `re
 
 Explanations of these files follow.
 
-##### pnfs-operation-map
+#### pnfs-operation-map
 
 This is the snapshot of the main operation table.  By default, this checkpoint is written out (in simple text format) every minute.  As mentioned above, this serves as a heuristic for immediately reprocessing incomplete operations in case of a service crash and restart.  It is an approximation of current state, so not all file operations in progress at that time may have actually been saved, nor completed ones removed.  As previously stated, the periodic pool scan should eventually detect any missing replicas not captured at restart.
 
 When a new snapshot is taken, the old is first renamed to `pnfs-operation-map-old`.  Similarly, at restart, before being reread, the file is renamed to `pnfs-operation-map-reload` to distinguish it from the current snapshot whose processing may overlap with the reloading.
 
-##### pnfs-backlogged-messages
+#### pnfs-backlogged-messages
 
 It is possible to enable and disable message handling inside resilience.  There is also a short delay at startup which may also accumulate a backlog.  Any messages which happen to arrive during this period are written out to this file, which is then read back in and deleted during initialization.  The lifetime of the file, if it exists, is therefore rather brief, so you will usually not see one in the directory.
 
-##### pnfs-operation-statistics and pnfs-operation-statistics-task-{datetime}
+#### pnfs-operation-statistics and pnfs-operation-statistics-task-{datetime}
 
 Through an admin command, one can enable and disable the recording of statistical data.  When activated, two kinds of files are produced.  The first is an overview of performance with respect to file location messages and operations.  The second contains detailed, task-by-task records and timings for each file operation written out a 1 minute intervals; this logging rolls over every hour until deactivated.
 
@@ -253,4 +253,12 @@ The hourly task files must be read locally.  The format used is as follows:
     PNFSID | STARTED ENDED | PARENT SOURCE TARGET | VERIFY COPY REMOVE | STATUS
 
 _Parent_ refers to a pool which is being scanned; new files have no parent. For each entry, two timings are reported: _verify_ refers to the part of the operation which determines whether the file needs handling; then either a copy or remove timing is given.
+
+### Admin Commands
+
+There are a number of ways to interact with the `Resilience` service through the admin door.  As usual, the best guide to the purpose and usage of each command is given by its help documentation (`\h <command>`).
+
+The commands will not be discussed in detail here.  Rather, we provide a descriptive list of the available actions, and a few examples of their output.
+
+#### Available actions
 
