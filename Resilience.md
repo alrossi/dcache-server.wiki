@@ -318,8 +318,6 @@ One of the most useful commands is `diag`, or diagnostics.  This can be called w
 
 Along with basic uptime information and operation tracking, the pool expression displays transfer counts by pool and type (copy, remove).
 
-To get information on the number of file operations currently running, one can do the following:
-
 Also very useful is the file operation list command.  This can display the actual records for the file operations (here given without any filtering):
 
     [fndcatemp2] (Resilience@resilienceDomain) admin > file ls
