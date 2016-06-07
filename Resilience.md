@@ -4,7 +4,7 @@ With version 2.16, dCache introduces a new service for creating and managing mul
 
 ### The (original) Replica Manager: history and limitations
 
-Early on in its development, dCache sought to provide for file durability and availability in the absence of a tertiary storage system.  The `Replica Manager`, or replica service, was created for this purpose.  It used pool-to-pool (`p2p`) copying to guarantee that the number of locations, or "replicas", for new files met at least a default minimum (2).  It would maintain this minimum by creating additional copies should one or more pools containing that file become unreadable, and by eliminating extra (or redundant) replicas when the old locations once again became accessible.  The manager relied on a special pool group in order to distinguish pools under its control from the rest of the dCache installation; thanks to this partitioning, dCache could be run in what was referred to as "hybrid" mode, with replication coexisting alongside back-end storage and retrieval.
+Early on in its development, dCache sought to provide for file durability and availability in the absence of a tertiary storage system.  The `Replica Manager`, or replica service, was created for this purpose.  It used pool-to-pool (`p2p`) copying to guarantee that the number of locations, or "replicas", for new files met at least a default minimum (2).  It would maintain this minimum by creating additional copies should one or more pools containing that file become unreadable, and by eliminating redundant replicas when the old locations once again became accessible.  The manager relied on a special pool group in order to distinguish pools under its control from the rest of the dCache installation; thanks to this partitioning, dCache could be run in what was referred to as "hybrid" mode, with replication coexisting alongside back-end storage and retrieval.
 
 While improvements and fixes have been applied to the `Replica Manager`, there has been no significant modification since 2007.  In particular, this service utilizes a rather heavyweight set of database tables; with the subsequent adoption of `Chimera`, much of the data stored by the `Replica Manager` now ends up being a duplication of what is stored in the namespace.  Moreover, the `Replica Manager`'s tables are populated by querying the pool repositories, which is not as reliable a source of information.
 
@@ -74,7 +74,7 @@ Since state is maintained in memory, we have provided for the periodic check-poi
 
 ### Configuring the new Resilience Service
 
-#### How to activate resilience
+#### Activating resilience
 
 The service can be run out of the box.  All that is required is to include it in some domain.
 
@@ -217,4 +217,38 @@ Note that the suppression of resilience only survives a pool restart if you also
 ***
 
 #### Resilience home
+
+On the host where `Resilience` is running, you will see several files in the `resilience.home` directory (`/var/lib/dcache/resilience` by default):
+
+* `pnfs-operation-map`
+* `pnfs-backlogged-messages`
+* `pnfs-operation-statistics`
+* `pnfs-operation-statistics-task-{datetime}`
+
+Explanations of these files follow.
+
+##### pnfs-operation-map
+
+This is the snapshot of the main operation table.  By default, this checkpoint is written out (in simple text format) every minute.  As mentioned above, this serves as a heuristic for immediately reprocessing incomplete operations in case of a service crash and restart.  It is an approximation of current state, so not all file operations in progress at that time may have actually been saved, nor completed ones removed.  As previously stated, the periodic pool scan should eventually detect any missing replicas not captured at restart.
+
+##### pnfs-backlogged-messages
+
+It is possible to enable and disable message handling inside resilience.  There is also a short delay at startup which may also accumulate a backlog.  Any messages which happen to arrive during this period are written out to this file, which is then read back in and deleted during initialization.  The lifetime of the file, if it exists, is therefore rather brief, so you will usually not see one in the directory.
+
+##### pnfs-operation-statistics and pnfs-operation-statistics-task-{datetime}
+
+Through an admin command, one can enable and disable the recording of statistical data.  When activated, two kinds of files are produced.  The first is an overview of performance with respect to file location messages and operations.  The second contains detailed, task-by-task records and timings for each file operation written out a 1 minute intervals; this logging rolls over every hour until deactivated.
+
+The overview file can be accessed directly in the admin door via `diag history`:
+
+    CHECKPOINT                   |          NEWLOC        HZ      CHNG |          PNFSOP        HZ      CHNG       FAILED |         CHCKPTD
+    Tue Jun 07 09:22:21 CDT 2016 |        65592310       512     1.94% |        65595972       516     2.88%           23 |              68
+
+As can be seen, the time of the snapshot is followed by a breakdown based on arriving (new) locations and triggered file operations; for each, the total (since the start of the Resilience service) is given, along with the rate sampled over the last checkpoint interval, and the percentage change from the previous interval.  The number of failures and the entry count for the last snapshot are also reported.
+
+The hourly task files must be read locally.  The format used is as follows:
+
+    PNFSID | STARTED ENDED | PARENT SOURCE TARGET | VERIFY COPY REMOVE | STATUS
+
+_Parent_ refers to a pool which is being scanned; new files have no parent. For each entry, two timings are reported: _verify_ refers to the part of the operation which determines whether the file needs handling; then either a copy or remove timing is given.
 
