@@ -388,3 +388,16 @@ Only a few properties can be reset using the ctrl commands shown above.  Please 
 
 ### Typical Scenarios
 
+#### Pool down or dead:  what happens?
+
+#### Pool re-enabled:  what happens?
+
+#### Can a pool be disabled without triggering a response from Resilience?
+
+#### Adding a pool to a resilient group
+
+#### Removing a pool from a resilient group
+
+#### What happens when Resilience itself goes down?
+
+#### Troubleshooting file operations
