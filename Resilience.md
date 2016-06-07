@@ -231,6 +231,8 @@ Explanations of these files follow.
 
 This is the snapshot of the main operation table.  By default, this checkpoint is written out (in simple text format) every minute.  As mentioned above, this serves as a heuristic for immediately reprocessing incomplete operations in case of a service crash and restart.  It is an approximation of current state, so not all file operations in progress at that time may have actually been saved, nor completed ones removed.  As previously stated, the periodic pool scan should eventually detect any missing replicas not captured at restart.
 
+When a new snapshot is taken, the old is first renamed to `pnfs-operation-map-old`.  Similarly, at restart, before being reread, the file is renamed to `pnfs-operation-map-reload` to distinguish it from the current snapshot whose processing may overlap with the reloading.
+
 ##### pnfs-backlogged-messages
 
 It is possible to enable and disable message handling inside resilience.  There is also a short delay at startup which may also accumulate a backlog.  Any messages which happen to arrive during this period are written out to this file, which is then read back in and deleted during initialization.  The lifetime of the file, if it exists, is therefore rather brief, so you will usually not see one in the directory.
