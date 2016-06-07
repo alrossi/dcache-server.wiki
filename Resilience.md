@@ -353,7 +353,7 @@ Appending a'@' to the dollar sign will display the counts broken down by source 
          dmsdca22-2.1                          11
          …
 
-The last command we will mention here is `pool ls`; use this to see the current status of any pool scan operations:
+A similar command, `pool ls`, exists for checking the current status of any pool scan operations:
 
     [fndcatemp2] (Resilience@resilienceDomain) admin > pool ls dmsdca17
      dmsdca17-2	(completed: 0 / 0 : ?%) – (updated: Mon Jun 06 14:47:33 CDT 2016)(scanned: Mon Jun 06 14:47:33 CDT 2016)(prev ENABLED)(curr ENABLED)(IDLE) 
@@ -363,3 +363,27 @@ The last command we will mention here is `pool ls`; use this to see the current 
 
 For each operation, the timestamps of the last update (change in status) and of the last completed scan are indicated, as well as pool status (ENABLED here), and operation state (IDLE, WAITING, RUNNING).  For running scans, the number of file operations completed out of a total (if known) is reported.
 
+Finally, the two `ctrl` commands can be used to verify or reset basic configuration values, or for interrupting operation processing or forcing a sweep to run.  Here is the info output for each:
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > file ctrl
+    maximum concurrent operations 200.
+    maximum retries on failure 2
+    sweep interval 1 MINUTES
+    checkpoint interval 1 MINUTES
+    checkpoint file path /var/lib/dcache/resilience/pnfs-operation-map
+    Last pnfs sweep at Tue Jun 07 11:38:28 CDT 2016
+    Last pnfs sweep took 0 seconds
+    Last checkpoint at Tue Jun 07 11:38:26 CDT 2016
+    Last checkpoint took 0 seconds
+    Last checkpoint saved 87 records
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool ctrl
+    down grace period 1 HOURS
+    restart grace period 6 HOURS
+    maximum concurrent operations 5
+    scan window set to 24 HOURS
+    period set to 3 MINUTE
+
+### Tuning
+
+Only a few properties can be reset using the ctrl commands shown above.  Please consult the documentation in the `resilience.properties` defaults for the tuning issues which pertain to resilience.  If adjustments to the preset values are made, remember to ensure that enough database connections remain available to service both normal `Chimera` operations and the `Resilience` service, and that these be properly matched to the number of threads responsible for the various operations, in order to avoid contention (see again, the explanation in the default properties file).
