@@ -320,3 +320,46 @@ Along with basic uptime information and operation tracking, the pool expression 
 
 To get information on the number of file operations currently running, one can do the following:
 
+Also very useful is the file operation list command.  This can display the actual records for the file operations (here given without any filtering):
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > file ls
+    Tue Jun 07 11:16:12 CDT 2016 (0000C0C4B60020C04B94A8570B0594ACD416 REPLICA)(COPY RUNNING)(parent none, count 1, retried 0)
+    Tue Jun 07 11:16:12 CDT 2016 (00000447C17631D34ACE98EEDD19A97522F4 REPLICA)(COPY RUNNING)(parent none, count 1, retried 0)
+    Tue Jun 07 11:16:12 CDT 2016 (00001EE0A9AA9449405890401D5CE5931EB7 REPLICA)(COPY RUNNING)(parent none, count 1, retried 0)
+    Tue Jun 07 11:16:12 CDT 2016 (00006F319230C7464FEE8BC9BBECFD11636E REPLICA)( RUNNING)(parent none, count 1, retried 0)
+    …
+    Tue Jun 07 11:16:12 CDT 2016 (0000C2F0B0C5240F407E964DA748518C106C REPLICA)( RUNNING)(parent none, count 1, retried 0)
+    Tue Jun 07 11:16:12 CDT 2016 (000092AF5289517D4C029CDFFBF6D92C769B REPLICA)(COPY RUNNING)(parent none, count 1, retried 0)
+    TOTAL OPERATIONS:		89
+
+You can also use '`$`' as an argument to list the count:
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > file ls $ -state=WAITING
+    0 matching pnfsids
+
+Appending a'@' to the dollar sign will display the counts broken down by source pool:
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > file ls $@ -state=RUNNING
+    152 matching pnfsids.
+    
+    Operation counts per pool:
+         dmsdca15-1                             5
+         dmsdca21-6.1                           1
+         dmsdca21-8.1                           5
+         dmsdca17-1.1                           3
+         dmsdca18-1.1                           3
+         dmsdca22-8.1                           2
+         dmsdca22-4.1                          19
+         dmsdca22-2.1                          11
+         …
+
+The last command we will mention here is `pool ls`; use this to see the current status of any pool scan operations:
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool ls dmsdca17
+     dmsdca17-2	(completed: 0 / 0 : ?%) – (updated: Mon Jun 06 14:47:33 CDT 2016)(scanned: Mon Jun 06 14:47:33 CDT 2016)(prev ENABLED)(curr ENABLED)(IDLE) 
+     dmsdca17-1	(completed: 0 / 0 : ?%) – (updated: Mon Jun 06 15:01:55 CDT 2016)(scanned: Mon Jun 06 15:01:55 CDT 2016)(prev ENABLED)(curr ENABLED)(IDLE) 
+     dmsdca17-1.1	(completed: 0 / 0 : ?%) – (updated: Mon Jun 06 15:20:32 CDT 2016)(scanned: Mon Jun 06 15:20:32 CDT 2016)(prev ENABLED)(curr ENABLED)(IDLE) 
+     dmsdca17-2.1	(completed: 0 / 0 : ?%) – (updated: Mon Jun 06 17:53:23 CDT 2016)(scanned: Mon Jun 06 17:53:23 CDT 2016)(prev ENABLED)(curr ENABLED)(IDLE) 
+
+For each operation, the timestamps of the last update (change in status) and of the last completed scan are indicated, as well as pool status (ENABLED here), and operation state (IDLE, WAITING, RUNNING).  For running scans, the number of file operations completed out of a total (if known) is reported.
+
