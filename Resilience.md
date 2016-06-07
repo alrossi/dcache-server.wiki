@@ -14,7 +14,7 @@ Finally, there is a certain brittleness both in the way the manager views replic
 
 ### Resilience: A complete redesign
 
-There continues to be a need to provide for file replication inside of dCache, and to make use of it within a broader set of Quality-of-Service requirements. It was therefore desirable to re-evaluate how replication requirements should be defined and met. These considerations led to the decision to re-implement this service from scratch.  In order to distinguish it from the older service, we call it simply "Resilience".
+Since there continues to be a need to provide for file replication inside of dCache, and to situate it within a broader quality-of-service framework, it was deemed desirable to re-evaluate how replication should be defined and managed. These considerations led to the decision to re-implement this service from scratch.  In order to distinguish it from the older service, we call it simply "`Resilience`".
 
 #### Principal Features
 
@@ -40,7 +40,7 @@ The new service continues to exercise the same vigilance over file location acce
 
 The following features are either extensions or refinements of old ones: 
 
-#### Additional Features
+#### Extended Features
 
 1. Resilience constraints are now defined in terms of **storage units**, not pool groups:
    1. The `required` attribute is used to establish the number of copies for all files in that unit.
@@ -59,11 +59,11 @@ As before, `Resilience` is a self-contained dCache cell or service which may be 
 
 The new service is more fully integrated with other dCache services.  As noted above, it now has access to the entire `PoolManager` state through periodic updates from that service.  It also accesses the namespace (`Chimera`) database directly for information on file locations.  For `p2p` copying, it makes use of the full-featured support furnished by the migration module which runs on the pools.  Running `Resilience` does not, however, affect the performance of other services such as `PnfsManager` and `PoolManager`, whose efficiency is crucial to the normal functioning of a dCache installation.
 
-In re-implementing this service, scalability has been a foremost concern, particularly since it now keeps all state in memory.  The service has been repeatedly stress tested on an installation of approximately 100 pools, with the number of files on each reaching more than 1 million, and ingest rates exceeding 600HZ.  With the increase in number of operations, performance has not been observed to degrade due to internal factors, though it is susceptible, as would be expected, to such things as the size of the namespace, load on the pools and network.
+In re-implementing this service, scalability has been a foremost concern, particularly since it now keeps all state in memory.  The service has been repeatedly stress tested on an installation of approximately 100 pools, with the number of files on each reaching more than 1 million, and ingest rates exceeding 600HZ.  With the increase in number of operations, performance has not been observed to degrade due to internal factors, though it is susceptible, as would be expected, to such things as the size of the namespace, load on the pools and network latency.
 
 We have also paid some attention to questions of fairness and anti-starvation.  For a large system, a pool scan can queue up millions of operations.  We have attempted to balance work between the handling of these scanned files and newly created ones, such that some progress is always being made on both.  We have also adopted the policy of preferring the availability of at least two copies, promoting to the head of the waiting list operations on files with currently only one replica, and re-queueing the operation for any additional copies required.
 
-Since state is maintained in memory, we have provided for the periodic check-pointing of the main operation table to a file which can be read back in at startup.  To avoid costly locking, this check-pointing is not guaranteed to be "lossless", but this is compensated for by the periodic verification done on the pools.
+Since state is maintained in memory, we have implemented periodic check-pointing of the main operation table to a file which can be read back in at startup.  To avoid costly locking, this check-pointing is not guaranteed to be "lossless", but this is compensated for by the periodic verification done on the pools.
 
 ##### Operation concurrency
 
