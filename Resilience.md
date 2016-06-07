@@ -392,11 +392,21 @@ Only a few properties can be reset using the ctrl commands shown above.  Please 
 
 #### Pool re-enabled:  what happens?
 
-#### Can a pool be disabled without triggering a response from Resilience?
+#### Can a pool be disabled and re-enabled without triggering a response from Resilience?
 
 #### Adding a pool to a resilient group
 
 #### Removing a pool from a resilient group
+
+#### Adding a resilient group
+
+#### Removing a resilient group
+
+#### Adding a resilient storage unit
+
+#### Removing a resilient storage unit
+
+#### Modifying a resilient storage unit
 
 #### What happens when Resilience itself goes down?
 
