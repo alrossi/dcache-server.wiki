@@ -258,7 +258,23 @@ _Parent_ refers to a pool which is being scanned; new files have no parent. For 
 
 There are a number of ways to interact with the `Resilience` service through the admin door.  As usual, the best guide to the purpose and usage of each command is given by its help documentation (`\h <command>`).
 
-The commands will not be discussed in detail here.  Rather, we provide a descriptive list of the available actions, and a few examples of their output.
+The commands will not be discussed in detail here.  We instead present a brief overview and a few examples of output.
 
 #### Available actions
+
+1. `enable`, `disable [strict]`: Enable and disable resilience message handling; enable and disable all of resilience without having to stop the domain. 
+1. `inaccessible`: Print to a file the pnfsids for a pool which currently have no readable locations.
+1. `file check`: Run a job to adjust replicas for a given file (i.e., make required copies or remove unnecessary ones). 
+1. `file ctrl`, `pool ctrl`: Reset properties controlling internal behavior (such as sweep intervals, grace periods, etc.). 
+1. `file ls`: List the current file operations, filtered by attributes or state; or just output the count for the given filter. 
+1. `file cancel`: Cancel file operations using a filter similar to the list filter. 
+1. `pool info`: List pool information derived from the pool monitor.
+1. `pool group info`:  List the storage units linked to a pool group and confirm resilience constraints can be met by the member pools.
+1. `pool ls`: List pool operations, filtered by attributes or state. 
+1. `pool cancel`: Cancel pool operations using a filter similar to the list filter. 
+1. `pool scan`: Initiate forced scans of one or more pools. 
+1. `pool include`, `pool exclude`: Set the status of a pool operation to exclude or include it from scanning. 
+1. `diag`: Display diagnostic information, including number of messages received, number of operations completed or failed, and their rates; display detailed transfer information by pool and type (copy/remove), with the pool as source and target. 
+1. `diag history [enable]`:  Enable or disable the collection of statistics to files in resilience home; display the contents of the diagnostic history file. 
+1. `history [errors]`: List the most recent file operations which have completed and are now no longer active; do the same for the most recent terminally failed operations. 
 
