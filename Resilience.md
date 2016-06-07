@@ -256,9 +256,9 @@ _Parent_ refers to a pool which is being scanned; new files have no parent. For 
 
 ### Admin Commands
 
-There are a number of ways to interact with the `Resilience` service through the admin door.  As usual, the best guide to the purpose and usage of each command is given by its help documentation (`\h <command>`).
+There are a number of ways to interact with the `Resilience` service through the admin door.  As usual, the best guide for each command is to consult its help documentation (`\h <command>`).
 
-The commands will not be discussed in detail here.  We instead present a brief overview and a few examples of output.
+These commands will not be discussed in detail here.  We instead present a brief overview and a few examples of output.
 
 #### Available actions
 
@@ -273,8 +273,50 @@ The commands will not be discussed in detail here.  We instead present a brief o
 1. `pool ls`: List pool operations, filtered by attributes or state. 
 1. `pool cancel`: Cancel pool operations using a filter similar to the list filter. 
 1. `pool scan`: Initiate forced scans of one or more pools. 
-1. `pool include`, `pool exclude`: Set the status of a pool operation to exclude or include it from scanning. 
+1. `pool include`, `pool exclude`: Set the status of a pool operation to exclude or include it for scanning. 
 1. `diag`: Display diagnostic information, including number of messages received, number of operations completed or failed, and their rates; display detailed transfer information by pool and type (copy/remove), with the pool as source and target. 
-1. `diag history [enable]`:  Enable or disable the collection of statistics to files in resilience home; display the contents of the diagnostic history file. 
+1. `diag history [enable]`:  Enable or disable the collection of statistics; display the contents of the diagnostic history file.
 1. `history [errors]`: List the most recent file operations which have completed and are now no longer active; do the same for the most recent terminally failed operations. 
+
+#### Example output
+
+One of the most useful commands is `diag`, or diagnostics.  This can be called with or without a regular expression (indicating pool names):
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > diag .*
+    Running since: Fri Jun 03 14:47:40 CDT 2016
+    Uptime 3 days, 19 hours, 56 minutes, 36 seconds
+    
+    Last pnfs sweep at Tue Jun 07 10:44:17 CDT 2016
+    Last pnfs sweep took 0 seconds
+    Last checkpoint at Tue Jun 07 10:43:24 CDT 2016
+    Last checkpoint took 0 seconds
+    Last checkpoint saved 86 records
+    
+    MESSAGE                               received  msgs/sec
+        CLEAR_CACHE_LOCATION                    19         0
+        CORRUPT_FILE                             5         0
+        ADD_CACHE_LOCATION                67898905       515
+        POOL_STATUS_DOWN                         0         0
+        POOL_STATUS_UP                         169         0
+    
+    OPERATION                            completed   ops/sec       failed
+        FILE                              67901908       517           23
+        POOL_SCAN_DOWN                           0         0            0
+        POOL_SCAN_ACTIVE                       228         0            0
+    
+    TRANSFERS BY POOL                   from              to          failed         size             removed          failed         size
+    dmsdca15-1                        959166          962097               0    939.55 KB                 0               0           0 
+    dmsdca15-1.1                      972972          973463               0    950.65 KB                 0               0           0 
+    dmsdca15-2                        967710          970284               1    947.54 KB                 0               0           0 
+    dmsdca15-2.1                      968995          972802               0    950.00 KB                 0               0           0 
+    dmsdca15-3                        956909          963618               1    941.03 KB                 0               0           0 
+    dmsdca15-3.1                      970977          973876               0    951.05 KB                 0               0           0 
+    dmsdca15-4                        959851          959739               0    937.25 KB                 0               0           0 
+    dmsdca15-4.1                      926010          926611               0    904.89 KB                 0               0           0 
+    ...
+    TOTALS                          67901908        67901908              22     64.76 MB                 0               0           0 
+
+Along with basic uptime information and operation tracking, the pool expression displays transfer counts by pool and type (copy, remove).
+
+To get information on the number of file operations currently running, one can do the following:
 
