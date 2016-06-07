@@ -10,7 +10,7 @@ While improvements and fixes have been applied to the `Replica Manager`, there h
 
 The manager handled only `precious` files (only these are considered "countable" replicas); to prevent such files from becoming `cached`, it further required the setting `lfs=precious` on all pools in the "resilient" pool group under its control.  This pool setting, however, has now been superseded by the `RetentionPolicy` and `AccessLatency` concepts. It is thus a legacy option and replication should not be based on it; furthermore, defining replication in terms of pool configuration is intrinsically incorrect to begin with.
 
-Finally, there is a certain brittleness both in the way the manager defines replication requirements, and in its ability to satisfy them.  First, replication is determined by a global range (minimum <= N <= maximum) for _all_ files in the pool group.  Second, the manager does not handle more than one such group. To simulate the existence of multiple such groups, it is necessary to run as many managers as the pool groups one wishes to make resilient.
+Finally, there is a certain brittleness both in the way the manager applies replication requirements, and in its ability to satisfy them.  First, replication is determined by a global range (minimum <= N <= maximum) for _all_ files in the pool group.  Second, the manager does not handle more than one such group. To simulate the existence of multiple such groups, it is necessary to run as many managers as the pool groups one wishes to make resilient.
 
 ### Resilience: A complete redesign
 
