@@ -223,6 +223,7 @@ On the host where `Resilience` is running, you will see several files in the `re
 * `pnfs-backlogged-messages`
 * `pnfs-operation-statistics`
 * `pnfs-operation-statistics-task-{datetime}`
+* `excluded-pools`
 
 Explanations of these files follow.
 
@@ -234,11 +235,11 @@ When a new snapshot is taken, the old is first renamed to `pnfs-operation-map-ol
 
 #### pnfs-backlogged-messages
 
-It is possible to enable and disable message handling inside resilience.  There is also a short delay at startup which may also accumulate a backlog.  Any messages which happen to arrive during this period are written out to this file, which is then read back in and deleted during initialization.  The lifetime of the file, if it exists, is therefore rather brief, so you will usually not see one in the directory.
+It is possible to enable and disable message handling inside resilience.  There is also a short delay at startup which may also accumulate a backlog.  Any messages which happen to arrive during this period are written out to this file, which is then read back in and deleted during initialization.  The lifetime of the file, in the latter case, is therefore rather brief, so you will usually not see one in the directory unless you purposely disable message handling.
 
 #### pnfs-operation-statistics and pnfs-operation-statistics-task-{datetime}
 
-Through an admin command, one can enable and disable the recording of statistical data.  When activated, two kinds of files are produced.  The first is an overview of performance with respect to file location messages and operations.  The second contains detailed, task-by-task records and timings for each file operation written out a 1 minute intervals; this logging rolls over every hour until deactivated.
+Through an admin command, one can enable and disable the recording of statistical data.  When activated, two kinds of files are produced.  The first is an overview of performance with respect to file location messages and operations.  The second contains detailed, task-by-task records and timings for each file operation written out at 1-minute intervals; this logging rolls over every hour until deactivated.
 
 The overview file can be accessed directly in the admin door via `diag history`:
 
@@ -252,6 +253,10 @@ The hourly task files must be read locally.  The format used is as follows:
     PNFSID | STARTED ENDED | PARENT SOURCE TARGET | VERIFY COPY REMOVE | STATUS
 
 _Parent_ refers to a pool which is being scanned; new files have no parent. For each entry, two timings are reported: _verify_ refers to the part of the operation which determines whether the file needs handling; then either a copy or remove timing is given.
+
+#### excluded-pools
+
+When the command pool exclude <pools> is used, the pool operation record is marked as EXCLUDED.  This can be observed when the pool ls command is issued.  Pools so marked are recorded to this file after each pool monitor state update (every 30 seconds).  If there are none, the file is deleted if it exists.  This file is read in, again if it exists, at startup, so that previously excluded pools will continued to be treated as such.
 
 ### Admin Commands
 
