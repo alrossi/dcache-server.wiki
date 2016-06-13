@@ -223,7 +223,7 @@ Rebalancing should be required less often on resilient pools; but if you should 
 but this of course would stop resilience from processing other resilient groups besides the one being rebalanced.  The alternative is to use the exclude command one or more times with expressions matching the pools you are interested in rebalancing: 
 
     \s Resilience pool exclude <exp1>
-    \s Resilience pool exclude <exp1>
+    \s Resilience pool exclude <exp2>
     ...
 
 Note that the exclusion of a pool inside `Resilience` will survive a restart of the service because excluded pools are written out to a file (`excluded-pools`; see below) which is read back in on initialization. 
