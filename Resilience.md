@@ -216,15 +216,17 @@ One possible use case for this command follows.
  
 #### Resilience and rebalancing
 
-Rebalancing should be required less often on resilient pools; but if you should decide to rebalance a resilient pool group, be sure to disable resilience on that pool.  One can do this on a pool-by-pool basis,
-
-    \s Resilience pool exclude <pool expression>
-
-or by globally disabling resilience itself (this of course would stop resilience from processing other resilient groups as well):
+Rebalancing should be required less often on resilient pools; but if you should decide to rebalance a resilient pool group, be sure to disable resilience on that pool.  One could do this by stopping resilience altogether,
 
     \s Resilience disable strict
 
-Note that the exclusion of a pool inside `Resilience` will survive a restart of the service because excluded pools are written out to a file (see below). 
+but this of course would stop resilience from processing other resilient groups besides the one being rebalanced.  The alternative is to use the exclude command one or more times with expressions matching the pools you are interested in rebalancing: 
+
+    \s Resilience pool exclude <exp1>
+    \s Resilience pool exclude <exp1>
+    ...
+
+Note that the exclusion of a pool inside `Resilience` will survive a restart of the service because excluded pools are written out to a file which is read back in on initialization. 
 
 ***
     BEST PRACTICE:  Disable resilience on the pertinent pools by setting them to `EXCLUDED` before doing a rebalance.
