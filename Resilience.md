@@ -51,7 +51,7 @@ The following features are either extensions or refinements of old ones:
 5. Copies resulting in non-fatal failures can be retried (this is configurable).
 6. A rich set of admin commands for monitoring and diagnostics, as well as for manually adjusting replicas or initiating pool scans, is provided.
 
-The first point is treated in more detail below; (1.ii) is a generalization of the `Replica Manager`'s global property for disallowing multiple copies of a file on the same host.  With regard to (2), changes in the composition of pool groups or to the constraints expressed for a storage unit will trigger a re-scan of the pools involved in the change (unless resilience is suppressed on those pools).  If changes to (1.ii) are made, this may also trigger a redistribution of files in the storage unit.  Retrying of failed copies is best-effort, and is repeated during periodic pool scanning should the original retry also fail.
+The first point is treated in more detail below; (1.ii) is a generalization of the `Replica Manager`'s global property for disallowing multiple copies of a file on the same host.  With regard to (2), changes in the composition of pool groups or to the constraints expressed for a storage unit will trigger a re-scan of the pools involved in the change (unless those pools are marked `EXCLUDED`).  If changes to (1.ii) are made, this may also trigger a redistribution of files in the storage unit.  Retrying of failed copies is best-effort, and is repeated during periodic pool scanning should the original retry also fail.
 
 #### Some remarks on implementation
 
