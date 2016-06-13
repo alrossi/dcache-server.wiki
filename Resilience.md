@@ -201,22 +201,24 @@ Pool-to-pool copying, especially of temporary replicas (such as during hot repli
 
 #### Pool "exclusion"
 
+Under normal operation, the Resilience service should be expected to handle gracefully situations where a pool with many files, for one reason or another, goes offline.  Such an incident, even if the "grace period" value is set to 0, in initiating a large scan, should not bring the system down.  Obversely, should the pool come back on line, any such scan should be (and is) immediately canceled, and the pool rescheduled for a scan to remove unnecessary copies. So under most circumstances, it should not require any manual intervention or adjustment in this regard.
+
+Nevertheless, admins may still feel the need to have a procedure whereby pools can be excluded temporarily from being handled by the Resilience service.
+
 The old `Replica Manager` provided for marking pools `OFFLINE` (a state distinct from `DOWN` or `disabled`).  Such pools were temporarily excluded from being handled in terms of pool state changes, but their files continued to "count" as valid replicas.
 
-This feature still has been held over in the new `Resilience` service.
+This feature has been held over in the new `Resilience` service.
 
     \s Resilience pool exclude <regular expression>
     \s Resilience pool include <regular expression>
 
-Under normal operation, the Resilience service should be expected to handle gracefully situations where a pool with many files, for one reason or another, goes offline.  Such an incident, even if the "grace period" value is set to 0, in initiating a large scan, should not bring the system down.  Obversely, should the pool come back on line, any such scan should be (and is) immediately canceled, and the pool rescheduled for a scan to remove unnecessary copies. So under most circumstances, the Resilience service should not require any manual intervention or adjustment in this regard.
-
-Nevertheless, admins may still feel the need to have this previous safety procedure whereby pools can be excluded temporarily from being handled by the Resilience service.  One typical use case follows.
+One possible use case for this command follows.
  
 #### Resilience and rebalancing
 
 Rebalancing should be required less often on resilient pools; but if you should decide to rebalance a resilient pool group, be sure to disable resilience on that pool.  One can do this on a pool-by-pool basis,
 
-    \s Resilience pool exclude <pool regular expression>
+    \s Resilience pool exclude <pool expression>
 
 or by globally disabling resilience itself (this of course would stop resilience from processing other resilient groups as well):
 
