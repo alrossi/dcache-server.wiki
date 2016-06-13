@@ -256,7 +256,7 @@ _Parent_ refers to a pool which is being scanned; new files have no parent. For 
 
 #### excluded-pools
 
-When the command pool exclude <pools> is used, the pool operation record is marked as EXCLUDED.  This can be observed when the pool ls command is issued.  Pools so marked are recorded to this file after each pool monitor state update (every 30 seconds).  If there are none, the file is deleted if it exists.  This file is read in, again if it exists, at startup, so that previously excluded pools will continued to be treated as such.
+When the command `pool exclude <pools>` is used, the pool operation record is marked as `EXCLUDED`.  This can be observed when the `pool ls` command is issued (see example below).  Pools so marked are recorded to this file after each pool monitor state update (every 30 seconds).  If there are none, the file is deleted should it exist.  This file is read in, again if it exists, at startup, so that previously excluded pools will continued to be treated as such.
 
 ### Admin Commands
 
@@ -277,7 +277,7 @@ These commands will not be discussed in detail here.  We instead present a brief
 1. `pool ls`: List pool operations, filtered by attributes or state. 
 1. `pool cancel`: Cancel pool operations using a filter similar to the list filter. 
 1. `pool scan`: Initiate forced scans of one or more pools. 
-1. `pool include`, `pool exclude`: Set the status of a pool operation to exclude or include it for scanning. 
+1. `pool include`, `pool exclude`: Set the status of a pool operation to exclude or include it in replica counting and resilience handling. 
 1. `diag`: Display diagnostic information, including number of messages received, number of operations completed or failed, and their rates; display detailed transfer information by pool and type (copy/remove), with the pool as source and target. 
 1. `diag history [enable]`:  Enable or disable the collection of statistics; display the contents of the diagnostic history file.
 1. `history [errors]`: List the most recent file operations which have completed and are now no longer active; do the same for the most recent terminally failed operations. 
