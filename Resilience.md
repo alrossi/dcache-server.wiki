@@ -188,7 +188,7 @@ Because `Resilience` checks whether the `AccessLatency` attribute is `ONLINE`, t
 
 On pools belonging to a resilient group, any copies which are simply `cached` (without a permanent sticky bit set by the system) are assumed to be from files whose `AccessLatency` is `NEARLINE` (residing on the pool as a consequence of pool sharing).  On the other hand, the `Resilience` service checks that every `ONLINE` file written to a resilient pool has a sticky bit owned by the system, adding one if it doesn't already exist.
 
-When a file is originally written to a pool, `ONLINE` actually translates into "*+++++++++X*" in the pool repository, i.e., ... + (system-owned) `sticky`.  How, then, could a cached copy of an `ONLINE` file appear on a pool without this sticky bit set in the first place?  
+When a file is originally written to a pool, `ONLINE` actually translates into "----------X" in the pool repository, i.e., ... + (system-owned) `sticky`.  How, then, could a cached copy of an `ONLINE` file appear on a pool without this sticky bit set in the first place?  
 
 * by a manual p2p copy via an admin command (**why would you want to do that?**)
 * by replication across links
@@ -201,11 +201,11 @@ Pool-to-pool copying, especially of temporary replicas (such as during hot repli
 
 #### Pool "exclusion"
 
-Under normal operation, the Resilience service should be expected to handle gracefully situations where a pool with many files, for one reason or another, goes offline.  Such an incident, even if the "grace period" value is set to 0, in initiating a large scan, should not bring the system down.  Obversely, should the pool come back on line, any such scan should be (and is) immediately canceled, and the pool rescheduled for a scan to remove unnecessary copies. So under most circumstances, it should not require any manual intervention or adjustment in this regard.
+During normal operation, the `Resilience` service should be expected to handle gracefully situations where a pool with many files, for one reason or another, goes offline.  Such an incident, even if the "grace period" value is set to 0, in initiating a large scan, should not bring the system down.  Obversely, should the pool come back on line, any such scan should be (and is) immediately canceled, and the pool rescheduled for a scan to remove unnecessary copies. So under most circumstances, no manual intervention or adjustment in this regard so be required.
 
-Nevertheless, admins may still feel the need to have a procedure whereby pools can be excluded temporarily from being handled by the Resilience service.
+Nevertheless, admins may still feel the need to have a procedure whereby pools can be manually excluded temporarily from being handled by the `Resilience` service.
 
-The old `Replica Manager` provided for marking pools `OFFLINE` (a state distinct from `DOWN` or `disabled`).  Such pools were temporarily excluded from being handled in terms of pool state changes, but their files continued to "count" as valid replicas.
+The old `Replica Manager` provided for marking pools `OFFLINE` (a state distinct from `DOWN` or `disabled`).  Such pools were temporarily exempted from pool state change handling, but their files continued to "count" as valid replicas.
 
 This feature has been held over in the new `Resilience` service.
 
