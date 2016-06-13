@@ -201,19 +201,18 @@ Pool-to-pool copying, especially of temporary replicas (such as during hot repli
  
 #### Resilience and rebalancing
 
-Rebalancing should be required less often on resilient pools; but if you should decide to rebalance a resilient pool group, be sure to disable resilience.  One can do this on a pool-by-pool basis,
+Rebalancing should be required less often on resilient pools; but if you should decide to rebalance a resilient pool group, be sure to disable resilience on that pool.  One can do this on a pool-by-pool basis,
 
-    \s poolname[,poolname ...] pool suppress resilience on
-    \s poolname[,poolname ...] save
+    \s Resilience pool exclude <pool regular expression>
 
 or by globally disabling resilience itself (this of course would stop resilience from processing other resilient groups as well):
 
     \s Resilience disable strict
 
-Note that the suppression of resilience only survives a pool restart if you also `save` the setup (as above). 
+Note that the exclusion of a pool inside `Resilience` will survive a restart of the service because excluded pools are written out to a file (see below). 
 
 ***
-    BEST PRACTICE:  Disable resilience or suppress resilience on the pertinent pools before doing a rebalance.
+    BEST PRACTICE:  Disable resilience on the pertinent pools by setting them to `EXCLUDED` before doing a rebalance.
 ***
 
 ### Resilience home
