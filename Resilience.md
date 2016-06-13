@@ -226,7 +226,7 @@ but this of course would stop resilience from processing other resilient groups 
     \s Resilience pool exclude <exp1>
     ...
 
-Note that the exclusion of a pool inside `Resilience` will survive a restart of the service because excluded pools are written out to a file which is read back in on initialization. 
+Note that the exclusion of a pool inside `Resilience` will survive a restart of the service because excluded pools are written out to a file (`excluded-pools`; see below) which is read back in on initialization. 
 
 ***
     BEST PRACTICE:  Disable resilience on the pertinent pools by setting them to `EXCLUDED` before doing a rebalance.
