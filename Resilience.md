@@ -407,9 +407,19 @@ Finally, the two `ctrl` commands can be used to verify or reset basic configurat
 
 Only a few properties can be reset using the ctrl commands shown above.  Please consult the documentation in the `resilience.properties` defaults for a fuller explanation of the tuning issues which pertain to resilience.  If adjustments to the preset values are made, remember to ensure that enough database connections remain available to service both `Chimera` operations and `Resilience` operations, and that these be properly matched to the number of threads responsible for the various operations, in order to avoid contention (see again, the explanation in the default properties file).
 
-### Typical Scenarios
+### Some typical Scenarios:  What happens when ...?
+
+#### A pool goes down or is reported as dead
+
+`Resilience` considers pools viable until they become unreadable.  If a pool is read-only, its files will still be counted as accessible replicas, and will be used as potential sources for copying.  Once a pool becomes entirely disabled, resilience will mark it as `DOWN` and queue it for an eventual scan.  The scan will be activated as soon as the expiration of the grace period for that pool has been detected by the pool "watchdog" (set to scan every three minutes by default).
+
+Once a scan is completed on a dead pool, no more scans will be done on it until its state changes.
+
+Under most circumstances, no intervention should be required.  This is part of the normal functioning of the service.
 
 #### Pool down or dead:  what happens?
+
+This is just the counterpart to the previous scenario.  When a pool is brought back on line, Resilience queues it for eventual scanning, once again activated as soon as the expiration of the grace period is detected.  Note that the 
 
 #### Pool re-enabled:  what happens?
 
