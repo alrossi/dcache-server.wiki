@@ -435,23 +435,22 @@ Scans can take some time to complete, depending on how big the pool is.  If ther
 
 When a pool is scanned, a query is run against `Chimera` to collect all the `pnfsids` associated with `ONLINE` files on the given pool.  The scanning processes the results from the query via a cursor, so each file is checked and queued for treatment if necessary, in order.  This looping through the results can very easily take longer than it does for some of the operations it has created to be run and to complete.  But the total number of files to process is only known at the end of this loop.  So it is possible to see a value for the number of files processed so far before seeing the total.  Obviously, only when the total exists can the % value be computed.
 
+#### Resilience itself goes down?
 
-#### Can a pool be disabled and re-enabled without triggering a response from Resilience?
+### Some typical Scenarios:  How do I ...?
 
-#### Adding a pool to a resilient group
+#### Add a pool to a resilient group
 
-#### Removing a pool from a resilient group
+#### Remove a pool from a resilient group
 
-#### Adding a resilient group
+#### Add a resilient group
 
-#### Removing a resilient group
+#### Remove a resilient group
 
-#### Adding a resilient storage unit
+#### Add a resilient storage unit
 
-#### Removing a resilient storage unit
+#### Remove a resilient storage unit
 
-#### Modifying a resilient storage unit
+#### Modify a resilient storage unit
 
-#### What happens when Resilience itself goes down?
-
-#### Troubleshooting file operations
+###Troubleshooting file operations
