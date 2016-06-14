@@ -407,7 +407,7 @@ Finally, the two `ctrl` commands can be used to verify or reset basic configurat
 
 Only a few properties can be reset using the ctrl commands shown above.  Please consult the documentation in the `resilience.properties` defaults for a fuller explanation of the tuning issues which pertain to resilience.  If adjustments to the preset values are made, remember to ensure that enough database connections remain available to service both `Chimera` operations and `Resilience` operations, and that these be properly matched to the number of threads responsible for the various operations, in order to avoid contention (see again, the explanation in the default properties file).
 
-### Some typical Scenarios:  What happens when ...?
+### Some typical scenarios:  What happens when ...?
 
 #### A pool goes down or is reported as dead
 
