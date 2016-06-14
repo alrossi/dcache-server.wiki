@@ -133,7 +133,7 @@ A pool may belong to **only one** resilient group, though it can belong to any n
               indefinitely "pinned" or sticky, and thus not susceptible to garbage 
               collection.
 ***
-    BEST PRACTICE:  Drain pools in a resilient pool group before changing the group's 
+    BEST PRACTICE:  Drain pools in a resilient pool group before removing the group's 
                     resilience flag.
 ***
 
