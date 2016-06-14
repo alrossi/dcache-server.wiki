@@ -380,7 +380,7 @@ A similar command, `pool ls`, exists for checking the current status of any pool
      dmsdca17-1.1	(completed: 0 / 0 : ?%) – (updated: Mon Jun 06 15:20:32 CDT 2016)(scanned: Mon Jun 06 15:20:32 CDT 2016)(prev ENABLED)(curr ENABLED)(IDLE) 
      dmsdca17-2.1	(completed: 0 / 0 : ?%) – (updated: Mon Jun 06 17:53:23 CDT 2016)(scanned: Mon Jun 06 17:53:23 CDT 2016)(prev ENABLED)(curr ENABLED)(IDLE) 
 
-For each operation, the timestamps of the last update (change in status) and of the last completed scan are indicated, as well as pool status (ENABLED here), and operation state (IDLE, WAITING, RUNNING).  For running scans, the number of file operations completed out of a total (if known) is reported.
+For each operation, the timestamps of the last update (change in status) and of the last completed scan are indicated, as well as pool status (`ENABLED` here), and operation state (`IDLE`, `WAITING`, `RUNNING`).  For running scans, the number of file operations completed out of a total (if known) is reported.
 
 Finally, the two `ctrl` commands can be used to verify or reset basic configuration values, or for interrupting operation processing or forcing a sweep to run.  Here is the info output for each:
 
