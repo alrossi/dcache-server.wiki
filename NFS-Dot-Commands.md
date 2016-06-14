@@ -6,7 +6,7 @@ Returns on which media types the file is currently stored.
 
 ##### USAGE:
 
-    .(get)(<filename>)(locality)
+    cat ".(get)(<filename>)(locality)"
 
 ##### RETURNS:
 
@@ -34,7 +34,7 @@ Returns a comma-delimited list of type:value pairs for all checksums stored in t
 
 ##### USAGE:
 
-    .(get)(<filename>)(checksum[s])
+    cat ".(get)(<filename>)(checksum[s])"
 
 ##### RETURNS:
 
@@ -53,7 +53,7 @@ Allows users to pin or stage files.
 
 ##### USAGE:
 
-    .(fset)(<filename>)(<operation>)(<duration>)(<units>)
+    touch ".(fset)(<filename>)(<operation>)(<duration>)(<units>)"
 
 ##### OPTIONS:
 
@@ -78,15 +78,15 @@ This argument is optional and defaults to ``SECONDS``.
 
 ##### EXAMPLES:
 
-1. Pin file for one minute:
+Pin file for one minute:
 
-    >>touch ".(fset)(test_file-Thu_Oct_23_10:39:37_CDT_2014-109)(pin)(60)"
+    >> touch ".(fset)(test_file-Thu_Oct_23_10:39:37_CDT_2014-109)(pin)(60)"
 
-2. Pin file for two minutes:
+Pin file for two minutes:
 
-    >>touch ".(fset)(test_file-Thu_Oct_23_10:39:32_CDT_2014-418)(pin)(2)(MINUTES)"
+    >> touch ".(fset)(test_file-Thu_Oct_23_10:39:32_CDT_2014-418)(pin)(2)(MINUTES)"
 
-3. Remove pins on the file:
+Remove pins on the file:
 
     >> touch ".(fset)(test_file-Thu_Oct_23_10:39:32_CDT_2014-418)(pin)(0)"
 
