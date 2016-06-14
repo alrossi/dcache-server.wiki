@@ -201,7 +201,7 @@ Pool-to-pool copying, especially of temporary replicas (such as during hot repli
 
 #### Pool "exclusion"
 
-During normal operation, the `Resilience` service should be expected to handle gracefully situations where a pool with many files, for one reason or another, goes offline.  Such an incident, even if the "grace period" value is set to 0, in initiating a large scan, should not bring the system down.  Obversely, should the pool come back on line, any such scan should be (and is) immediately canceled, and the pool rescheduled for a scan to remove unnecessary copies. So under most circumstances, no manual intervention or adjustment in this regard so be required.
+During normal operation, the `Resilience` service should be expected to handle gracefully situations where a pool with many files, for one reason or another, goes offline.  Such an incident, even if the "grace period" value is set to 0, in initiating a large scan, should not bring the system down.  Obversely, should the pool come back on line, any such scan should be (and is) immediately canceled, and the pool rescheduled for a scan to remove unnecessary copies. So under most circumstances, no manual intervention or adjustment in this regard should be required.
 
 Nevertheless, admins may still feel the need to have a procedure whereby pools can be manually excluded temporarily from being handled by the `Resilience` service.
 
