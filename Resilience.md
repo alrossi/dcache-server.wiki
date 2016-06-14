@@ -417,11 +417,14 @@ Once a scan is completed on a dead pool, no more scans will be done on it until 
 
 Under most circumstances, no intervention should be required.  This is part of the normal functioning of the service.
 
-#### Pool down or dead:  what happens?
+#### A pool is re-enabled or brought back on line
 
-This is just the counterpart to the previous scenario.  When a pool is brought back on line, Resilience queues it for eventual scanning, once again activated as soon as the expiration of the grace period is detected.  Note that the 
+This is just the counterpart to the previous scenario.  When a pool is brought back on line, Resilience queues it for eventual scanning, once again activated as soon as the expiration of the grace period is detected.  Note that the grace periods for pool down and pool restart are independent properties.
 
-#### Pool re-enabled:  what happens?
+If a scan on the pool is currently running when the pool comes back up, it will be immediately canceled and a new scan rescheduled.
+
+Note that `Resilience` always does the same thing on a scan, whether triggered by a change from `UP` to `DOWN` or vice versa:  it checks the countable replicas, compares them to the required number, and takes the appropriate action (either copy or remove).
+
 
 #### Can a pool be disabled and re-enabled without triggering a response from Resilience?
 
