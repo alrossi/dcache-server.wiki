@@ -411,7 +411,7 @@ Only a few properties can be reset using the ctrl commands shown above.  Please 
 
 #### A pool goes down or is reported as dead
 
-`Resilience` considers pools viable until they become unreadable.  If a pool is read-only, its files will still be counted as accessible replicas, and will be used as potential sources for copying.  Once a pool becomes entirely disabled, resilience will mark it as `DOWN` and queue it for an eventual scan.  The scan will be activated as soon as the expiration of the grace period for that pool has been detected by the pool "watchdog" (set to scan every three minutes by default).
+`Resilience` considers pools viable until they become unreadable.  If a pool is read-only, its files will still be counted as accessible replicas, and will be used as potential sources for copying (the pool is naturally excluded as target for new copies, though).  Once a pool becomes entirely disabled, resilience will mark it as `DOWN` and queue it for an eventual scan.  The scan will be activated as soon as the expiration of the grace period for that pool has been detected by the pool "watchdog" (set to scan every three minutes by default).
 
 Once a scan is completed on a dead pool, no more scans will be done on it until its state changes.
 
