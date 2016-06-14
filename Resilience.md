@@ -423,7 +423,7 @@ This is just the counterpart to the previous scenario.  When a pool is brought b
 
 If a scan on the pool is currently running when the pool comes back up, it will be immediately canceled and a new scan rescheduled.
 
-Note that `Resilience` always does the same thing on a scan, whether triggered by a change from `ENABLED` to `DOWN` or vice versa:  it checks the countable replicas of a file, compares them to the required number, and takes the appropriate action (either copy or remove).
+Note that `Resilience` always does the same thing on a scan, whether triggered by a change from `UP` to `DOWN` or vice versa:  it checks the countable replicas of a file, compares them to the required number, and takes the appropriate action (either copy or remove).
 
 #### Several pools go offline simultaneously
 
