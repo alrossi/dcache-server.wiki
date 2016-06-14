@@ -419,11 +419,21 @@ Under most circumstances, no intervention should be required.  This is part of t
 
 #### A pool is re-enabled or brought back on line
 
-This is just the counterpart to the previous scenario.  When a pool is brought back on line, Resilience queues it for eventual scanning, once again activated as soon as the expiration of the grace period is detected.  Note that the grace periods for pool down and pool restart are independent properties.
+This is just the counterpart to the previous scenario.  When a pool is brought back on line, `Resilience` queues it for eventual scanning, once again activated as soon as the expiration of the grace period is detected.  Note that the grace periods for pool down and pool restart are independent properties.
 
 If a scan on the pool is currently running when the pool comes back up, it will be immediately canceled and a new scan rescheduled.
 
-Note that `Resilience` always does the same thing on a scan, whether triggered by a change from `UP` to `DOWN` or vice versa:  it checks the countable replicas, compares them to the required number, and takes the appropriate action (either copy or remove).
+Note that `Resilience` always does the same thing on a scan, whether triggered by a change from `ENABLED` to `DOWN` or vice versa:  it checks the countable replicas of a file, compares them to the required number, and takes the appropriate action (either copy or remove).
+
+#### Several pools go offline simultaneously
+
+Each will be treated as above.  By default, five scans are allowed to run simultaneously.  If there are more scans than five, they will continue in the `WAITING` state until a slot becomes available.
+
+Scans can take some time to complete, depending on how big the pool is.  If there is a `WAITING` scan which has not run yet when the periodic window for the scan expires, it will simply remain queued until if finally runs.
+
+##### Why don't I see a value for the 'total' on the admin `pool ls` output for a `RUNNING` pool operation?
+
+When a pool is scanned, a query is run against `Chimera` to collect all the `pnfsids` associated with `ONLINE` files on the given pool.  The scanning processes the results from the query via a cursor, so each file is checked and queued for treatment if necessary, in order.  This looping through the results can very easily take longer than it does for some of the operations it has created to be run and to complete.  But the total number of files to process is only known at the end of this loop.  So it is possible to see a value for the number of files processed so far before seeing the total.  Obviously, only when the total exists can the % value be computed.
 
 
 #### Can a pool be disabled and re-enabled without triggering a response from Resilience?
