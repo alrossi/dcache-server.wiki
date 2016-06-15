@@ -1,12 +1,12 @@
 ## The New Resilience Service
 
-With version 2.16, dCache introduces a new service for creating and managing multiple permanent copies of a file.  This **`Resilience`** service is intended to replace the **`Replica Manager`** (see the _dCache Book_, [Chapter II.6](https://www.dcache.org/manuals/Book-2.14/config/cf-repman-fhs.shtml)).  While the latter continues to remain available in 2.16, it is considered deprecated.  Users are encouraged to adopt the `Resilience` service as soon as possible, as the `Replica Manager` will eventually be eliminated.
+With version 2.16, dCache introduces a new service for creating and managing multiple permanent copies of a file.  This **`resilience`** service is intended to replace the **`replica` (manager) service** (see the _dCache Book_, [Chapter II.6](https://www.dcache.org/manuals/Book-2.14/config/cf-repman-fhs.shtml)).  While the latter continues to remain available in 2.16, it is considered deprecated.  Users are encouraged to adopt the `resilience` service as soon as possible, as the `replica` (manager) will eventually be eliminated.
 
 ### The (original) Replica Manager: history and limitations
 
-From early on in its development, dCache has sought to provide for file durability and availability in the absence of a tertiary storage system.  The `Replica Manager`, or replica service, was created for this purpose.  It used pool-to-pool (`p2p`) copying to guarantee that the number of locations, or "replicas", for new files met at least a default minimum (2).  It would maintain this minimum by creating additional copies should one or more pools containing that file become unreadable, and by eliminating redundant replicas when the old locations once again became accessible.  The manager relied on a special pool group in order to distinguish pools under its control from the rest of the dCache installation; thanks to this partitioning, dCache could be run in what was referred to as "hybrid" mode, with replication coexisting alongside back-end storage and retrieval.
+From early on in its development, dCache has sought to provide for file durability and availability in the absence of a tertiary storage system.  The Replica Manager, or `replica` service, was created for this purpose.  It used pool-to-pool (`p2p`) copying to guarantee that the number of locations, or "replicas", for new files met at least a default minimum (2).  It would maintain this minimum by creating additional copies should one or more pools containing that file become unreadable, and by eliminating redundant replicas when the old locations once again became accessible.  The manager relied on a special pool group in order to distinguish pools under its control from the rest of the dCache installation; thanks to this partitioning, dCache could be run in what was referred to as "hybrid" mode, with replication coexisting alongside back-end storage and retrieval.
 
-While improvements and fixes have been applied to the `Replica Manager`, there has been no significant modification since 2007.  In particular, this service utilizes a rather heavyweight set of database tables; with the subsequent adoption of `Chimera`, much of the data stored by the `Replica Manager` now ends up duplicating what is stored in the namespace.  Moreover, the `Replica Manager`'s tables are populated by querying the pool repositories, which is not as reliable a source of information.
+While improvements and fixes have been applied to the Replica Manager, there has been no significant modification since 2007.  In particular, this service utilizes a rather heavyweight set of database tables; with the subsequent adoption of `chimera`, much of the data stored by the Replica Manager now ends up duplicating what is stored in the namespace.  Moreover, the Replica Manager's tables are populated by querying the pool repositories, which is not as reliable a source of information.
 
 The manager handled only `precious` files (only these are considered "countable" replicas); to prevent such files from becoming `cached`, it further required the setting `lfs=precious` on all pools in the "resilient" pool group under its control.  This pool setting, however, has now been superseded by the `RetentionPolicy` and `AccessLatency` concepts. It is thus a legacy option and replication should not be based on it; furthermore, defining replication in terms of pool configuration is intrinsically incorrect to begin with.
 
@@ -36,7 +36,7 @@ The new service continues to exercise the same vigilance over file location acce
 4.  In-flight or queued file operations are recoverable if the service itself goes offline and is then restarted.
 5.  Pools can be temporarily excluded from resilience counts and handling (see further below on this feature).
 
-(2) now takes place by comparing the new state of the `PoolMonitor`, pushed to the `Resilience` service by the `PoolManager` every 30 seconds, with the previous one.
+(2) now takes place by comparing the new state of the `PoolMonitor`, pushed to the `resilience` service by the `PoolManager` every 30 seconds, with the previous one.
 
 The following features are either extensions or refinements of old ones: 
 
@@ -72,7 +72,7 @@ Since state is maintained in memory, we have implemented periodic check-pointing
 3.  For both file and pool operations, there are obviously diminishing returns on performance if the concurrency is set too high.  An explanation of the relevant parameters is given in the `resilience.properties` file, should further tuning be necessary or desirable (defaults are already set based on the benchmark testing we have conducted).
 
 
-### Configuring the new Resilience Service
+### Configuring the new `resilience` service
 
 #### Activating resilience
 
@@ -120,9 +120,9 @@ To make a pool group resilient, simply add the '`-resilient`' flag; e.g., in `po
 
     psu create pgroup resilient-group -resilient
 
-Once a pool group is defined as resilient, it will become "visible" to the `Resilience` service.
+Once a pool group is defined as resilient, it will become "visible" to the `resilience` service.
 
-A pool may belong to **only one** resilient group, though it can belong to any number of non-resilient groups as well. When the `Resilience` service selects a location for an additional copy, it does so from within the resilient pool group of the file's source location.
+A pool may belong to **only one** resilient group, though it can belong to any number of non-resilient groups as well. When the `resilience` service selects a location for an additional copy, it does so from within the resilient pool group of the file's source location.
 
 ***
     WARNING:  Be careful when redefining a pool group by removing its resilient flag.  
@@ -185,18 +185,18 @@ It is possible to share pools between a resilient group and a group backed by an
 
 ![Pool Sharing](https://github.com/alrossi/dcache-testing/blob/master/config/pool-sharing.png)
 
-Because `Resilience` checks whether the `AccessLatency` attribute is `ONLINE`, the `NEARLINE` files belonging to `hsmunit` are ignored.  This pertains to pool scans as well.  Thus 1A, 2A and 3A can contain both replicas and cached copies.
+Because `resilience` checks whether the `AccessLatency` attribute is `ONLINE`, the `NEARLINE` files belonging to `hsmunit` are ignored.  This pertains to pool scans as well.  Thus 1A, 2A and 3A can contain both replicas and cached copies.
 
 #### Cached files on resilient pools
 
-On pools belonging to a resilient group, any copies which are simply `cached` (without a permanent sticky bit set by the system) are assumed to be from files whose `AccessLatency` is `NEARLINE` (residing on the pool as a consequence of pool sharing).  On the other hand, the `Resilience` service checks that every `ONLINE` file written to a resilient pool has a sticky bit owned by the system, adding one if it doesn't already exist.
+On pools belonging to a resilient group, any copies which are simply `cached` (without a permanent sticky bit set by the system) are assumed to be from files whose `AccessLatency` is `NEARLINE` (residing on the pool as a consequence of pool sharing).  On the other hand, the `resilience` service checks that every `ONLINE` file written to a resilient pool has a sticky bit owned by the system, adding one if it doesn't already exist.
 
 When a file is originally written to a pool, `ONLINE` actually translates into "----------X" in the pool repository, i.e., ... + (system-owned) `sticky`.  How, then, could a cached copy of an `ONLINE` file appear on a pool without this sticky bit set in the first place?  
 
 * by a manual p2p copy via an admin command (**why would you want to do that?**)
 * by replication across links
 
-Pool-to-pool copying, especially of temporary replicas (such as during hot replication), does not _necessarily_ reproduce the source's sticky flags. Resilience guards against leaving such files without a sticky bit, because otherwise the counting procedure it utilizes to maintain the correct number of replicas for a file would be rendered less efficient.
+Pool-to-pool copying, especially of temporary replicas (such as during hot replication), does not _necessarily_ reproduce the source's sticky flags. `Resilience` guards against leaving such files without a sticky bit, because otherwise the counting procedure it utilizes to maintain the correct number of replicas for a file would be rendered less efficient.
 
 ***
     BEST PRACTICE:  Hot replication should be turned off on resilient pools.  The required 
@@ -206,13 +206,13 @@ Pool-to-pool copying, especially of temporary replicas (such as during hot repli
 
 #### Pool "exclusion"
 
-During normal operation, the `Resilience` service should be expected to handle gracefully situations where a pool with many files, for one reason or another, goes offline.  Such an incident, even if the "grace period" value is set to 0, in initiating a large scan, should not bring the system down.  Obversely, should the pool come back on line, any such scan should be (and is) immediately canceled, and the pool rescheduled for a scan to remove unnecessary copies. So under most circumstances, no manual intervention or adjustment in this regard should be required.
+During normal operation, the `resilience` service should be expected to handle gracefully situations where a pool with many files, for one reason or another, goes offline.  Such an incident, even if the "grace period" value is set to 0, in initiating a large scan, should not bring the system down.  Obversely, should the pool come back on line, any such scan should be (and is) immediately canceled, and the pool rescheduled for a scan to remove unnecessary copies. So under most circumstances, no manual intervention or adjustment in this regard should be required.
 
-Nevertheless, admins may still feel the need to have a procedure whereby pools can be manually excluded temporarily from being handled by the `Resilience` service.
+Nevertheless, admins may still feel the need to have a procedure whereby pools can be manually excluded temporarily from being handled by the `resilience` service.
 
 The old `Replica Manager` provided for marking pools `OFFLINE` (a state distinct from `DOWN` or `disabled`).  Such pools were temporarily exempted from pool state change handling, but their files continued to "count" as valid replicas.
 
-This feature has been held over in the new `Resilience` service.
+This feature has been held over in the new `resilience` service.
 
     \s Resilience pool exclude <regular expression>
     \s Resilience pool include <regular expression>
@@ -225,7 +225,7 @@ Rebalancing should be required less often on resilient pools; but if you should 
 
     \s Resilience disable strict
 
-but this of course would stop resilience from processing other resilient groups besides the one being rebalanced.  The alternative is to use the exclude command one or more times with expressions matching the pools you are interested in rebalancing: 
+but this of course would stop `Resilience` from processing other resilient groups besides the one being rebalanced.  The alternative is to use the exclude command one or more times with expressions matching the pools you are interested in rebalancing: 
 
     \s Resilience pool exclude <exp1>
     \s Resilience pool exclude <exp2>
@@ -239,7 +239,7 @@ Note that the exclusion of a pool inside `Resilience` will survive a restart of 
 
 ### Resilience home
 
-On the host where `Resilience` is running, you will see several files in the `resilience.home` directory (`/var/lib/dcache/resilience` by default):
+On the host where the `resilience` service is running, you will see several files in the `resilience.home` directory (`/var/lib/dcache/resilience` by default):
 
 * `pnfs-operation-map`
 * `pnfs-backlogged-messages`
@@ -257,7 +257,7 @@ When a new snapshot is taken, the old is first renamed to `pnfs-operation-map-ol
 
 #### pnfs-backlogged-messages
 
-It is possible to enable and disable message handling inside resilience.  There is also a short delay at startup which may also accumulate a backlog.  Any messages which happen to arrive during this period are written out to this file, which is then read back in and deleted during initialization.  The lifetime of the file, in the latter case, is therefore rather brief, so you will usually not see one in the directory unless you purposely disable message handling.
+It is possible to enable and disable message handling inside `Resilience`.  There is also a short delay at startup which may also accumulate a backlog.  Any messages which happen to arrive during this period are written out to this file, which is then read back in and deleted during initialization.  The lifetime of the file, in the latter case, is therefore rather brief, so you will usually not see one in the directory unless you purposely disable message handling.
 
 #### pnfs-operation-statistics and pnfs-operation-statistics-task-{datetime}
 
@@ -268,7 +268,7 @@ The overview file can be accessed directly in the admin door via `diag history`:
     CHECKPOINT                   |          NEWLOC        HZ      CHNG |          PNFSOP        HZ      CHNG       FAILED |         CHCKPTD
     Tue Jun 07 09:22:21 CDT 2016 |        65592310       512     1.94% |        65595972       516     2.88%           23 |              68
 
-As can be seen, the time of the snapshot is followed by a breakdown based on arriving (new) locations and triggered file operations; for each, the total (since the start of the Resilience service) is given, along with the rate sampled over the last checkpoint interval, and the percentage change from the previous interval.  The number of failures and the entry count for the last snapshot are also reported.
+As can be seen, the time of the snapshot is followed by a breakdown based on arriving (new) locations and triggered file operations; for each, the total (since the start of the `resilience` service) is given, along with the rate sampled over the last checkpoint interval, and the percentage change from the previous interval.  The number of failures and the entry count for the last snapshot are also reported.
 
 The hourly task files must be read locally.  The format used is as follows:
 
@@ -282,13 +282,13 @@ When the command `pool exclude <pools>` is used, the pool operation record is ma
 
 ### Admin Commands
 
-There are a number of ways to interact with the `Resilience` service through the admin door.  As usual, the best guide for each command is to consult its help documentation (`\h <command>`).
+There are a number of ways to interact with the `resilience` service through the admin door.  As usual, the best guide for each command is to consult its help documentation (`\h <command>`).
 
 These commands will not be discussed in detail here.  We instead present a brief overview and a few examples of output.
 
 #### Available actions
 
-1. `enable`, `disable [strict]`: Enable and disable resilience message handling; enable and disable all of resilience without having to stop the domain. 
+1. `enable`, `disable [strict]`: Enable and disable `Resilience` message handling; enable and disable all of `Resilience` without having to stop the domain. 
 1. `inaccessible`: Print to a file the pnfsids for a pool which currently have no readable locations.
 1. `file check`: Run a job to adjust replicas for a given file (i.e., make required copies or remove unnecessary ones). 
 1. `file ctrl`, `pool ctrl`: Reset properties controlling internal behavior (such as sweep intervals, grace periods, etc.). 
@@ -416,7 +416,7 @@ Only a few properties can be reset using the ctrl commands shown above.  Please 
 
 #### A pool goes down or is reported as dead
 
-`Resilience` considers pools viable until they become unreadable.  If a pool is read-only, its files will still be counted as accessible replicas, and will be used as potential sources for copying (naturally, the pool is excluded as target for new copies).  Once a pool becomes entirely disabled, resilience will mark it as `DOWN` and queue it for an eventual scan.  The scan will be activated as soon as the expiration of the grace period for that pool has been detected by the pool "watchdog" (which wakes up every three minutes by default).
+`Resilience` considers pools viable until they become unreadable.  If a pool is read-only, its files will still be counted as accessible replicas, and will be used as potential sources for copying (naturally, the pool is excluded as target for new copies).  Once a pool becomes entirely disabled, `Resilience` will mark it as `DOWN` and queue it for an eventual scan.  The scan will be activated as soon as the expiration of the grace period for that pool has been detected by the pool "watchdog" (which wakes up every three minutes by default).
 
 Once a scan is completed on a dead pool, no more scans will be done on it until its state changes.
 
