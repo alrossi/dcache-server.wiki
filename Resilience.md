@@ -136,8 +136,8 @@ A pool may belong to **only one** resilient group, though it can belong to any n
               All resilient storage units should also be unlinked from the pool group,
               or the configuration reload will fail.
 ***
-    BEST PRACTICE:  Drain pools in a resilient pool group before removing the group's 
-                    resilience flag.
+    BEST PRACTICE:  Drain pools in a resilient pool group, and unlink resilient storage
+                    units from it, before removing the group's resilience flag.
 ***
 
 ##### Defining a resilient storage unit
