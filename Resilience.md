@@ -199,7 +199,9 @@ When a file is originally written to a pool, `ONLINE` actually translates into "
 Pool-to-pool copying, especially of temporary replicas (such as during hot replication), does not _necessarily_ reproduce the source's sticky flags. Resilience guards against leaving such files without a sticky bit, because otherwise the counting procedure it utilizes to maintain the correct number of replicas for a file would be rendered less efficient.
 
 ***
-    BEST PRACTICE:  Hot replication should be turned off on resilient pools.
+    BEST PRACTICE:  Hot replication should be turned off on resilient pools.  The required 
+                    number of replicas for files of a resilient storage unit should reflect 
+                    the estimated average usage.
 ***
 
 #### Pool "exclusion"
