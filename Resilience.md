@@ -22,7 +22,7 @@ Since there continues to be a need to provide for file replication inside of dCa
 2. A single resilience instance handles multiple sets of resilience constraints.
 3. No special pool configuration (other than including a pool in a resilient pool group) is needed.
    1. pools do not require `lfs=precious` to work.
-   2. replicas are required to be `ONLINE`, not `precious`, and so are not prohibited from being written to pools which are also backed by a tertiary storage system.
+   2. replicas are required to be `ONLINE`, not `precious`, and are not prohibited from being written to pools which are also backed by a tertiary storage system.
 
 These three features fundamentally distinguish the new `Resilience` service from the old `Replica Manager`.  
 
