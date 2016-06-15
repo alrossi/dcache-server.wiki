@@ -201,7 +201,7 @@ Pool-to-pool copying, especially of temporary replicas (such as during hot repli
 ***
     BEST PRACTICE:  Hot replication should be turned off on resilient pools.  The required 
                     number of replicas for files of a resilient storage unit should reflect 
-                    the estimated average usage.
+                    the estimated average usage as well as the available space.
 ***
 
 #### Pool "exclusion"
