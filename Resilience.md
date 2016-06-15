@@ -261,7 +261,7 @@ It is possible to enable and disable message handling inside resilience.  There 
 
 #### pnfs-operation-statistics and pnfs-operation-statistics-task-{datetime}
 
-Through an admin command, one can enable and disable the recording of statistical data.  When activated, two kinds of files are produced.  The first is an overview of performance with respect to file location messages and operations.  The second contains detailed, task-by-task records and timings for each file operation written out at 1-minute intervals; this logging rolls over every hour until deactivated.
+Through an admin command, one can enable and disable the recording of statistical data.  When activated, two kinds of files are produced.  The first is an overview of performance with respect to file location messages and operations.  The second contains detailed, task-by-task records and timings for each terminated file operation, written out at 1-minute intervals; this logging rolls over every hour until deactivated.
 
 The overview file can be accessed directly in the admin door via `diag history`:
 
