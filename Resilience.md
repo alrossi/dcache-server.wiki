@@ -34,7 +34,7 @@ The new service continues to exercise the same vigilance over file location acce
 2.  Pool status changes trigger either the creation of missing copies or the removal of redundant ones.
 3.  The pools in the resilient groups are periodically scanned in order to assure replica consistency and to retry copying of any files which may not have been replicated previously.
 4.  In-flight or queued file operations are recoverable if the service itself goes offline and is then restarted.
-5.  Pools can be temporarily excluded from resilience counts and handling (but see further below on this feature).
+5.  Pools can be temporarily excluded from resilience counts and handling (see further below on this feature).
 
 (2) now takes place by comparing the new state of the `PoolMonitor`, pushed to the `Resilience` service by the `PoolManager` every 30 seconds, with the previous one.
 
