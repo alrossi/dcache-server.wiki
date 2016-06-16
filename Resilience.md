@@ -531,12 +531,7 @@ After the next monitor refresh, Resilience should show this pool as well:
     [fndcatemp2] (Resilience@resilienceDomain) admin > pool ls rw-dmsdca24-1
     rw-dmsdca24-1	(completed: 0 / 0 : ?%) – (updated: Thu Jun 16 09:25:42 CDT 2016)(scanned: Thu Jun 16 09:25:42 CDT 2016)(prev ENABLED)(curr ENABLED)(IDLE) 
 
-
-Note that _no scan_ is scheduled for this pool; it is treated as if it were a new pool (see above).  
-
-    WARNING:  If an existing pool with files (present in the namespace) is added to a resilient group, those
-              files will not be automatically scanned.  If an initial scan is desired, it should be scheduled
-              manually.
+When the pool is added, a scan is scheduled for it.  In this case, since the pool is empty, the scan completes quickly.
 
 #### Remove a pool from a resilient group
 
