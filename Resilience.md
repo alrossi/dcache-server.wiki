@@ -414,6 +414,44 @@ Only a few properties can be reset using the ctrl commands shown above.  Please 
 
 ### Some typical scenarios (1):  what happens when ...?
 
+#### Resilience is initialized (service start)
+
+Should the `resilience` service go offline, nothing special occurs when it is restarted.  That is, it will simply go through the full re-initialization procedures.
+
+Initialization steps are reported at the logging `INFO` level, and can be observed from the pinboard:
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > show pinboard
+    11:50:50 AM [pool-9-thread-1] [] Waiting for pool monitor refresh notification.
+    11:50:50 AM [pool-9-thread-1] [] Received pool monitor; loading pool information.
+    11:50:50 AM [pool-9-thread-1] [] Loading pool operations.
+    11:50:50 AM [pool-9-thread-1] [] Pool maps reloaded; initializing ...
+    11:50:50 AM [pool-9-thread-1] [] Pool maps initialized; delivering backlog.
+    11:50:50 AM [Consumer] [] Backlogged messages consumer exiting.
+    11:50:50 AM [pool-9-thread-1] [] Messages are now activated; starting pnfs consumer.
+    11:50:50 AM [pool-9-thread-1] [] Pnfs consumer is running; activating admin commands.
+    11:50:50 AM [Reloader] [] Done reloading backlogged messages.
+    11:50:50 AM [pool-9-thread-1] [] Starting the periodic pool monitor refresh check.
+    11:50:50 AM [pool-9-thread-1] [] Updating initialized pools.
+    11:50:50 AM [pool-9-thread-1] [] Admin access enabled; reloading checkpoint file.
+    11:50:50 AM [pool-9-thread-1] [] Checkpoint file finished reloading.
+
+`PoolMonitor` state is initially pulled from `PoolManager`, and thereafter refreshed every 30 seconds by a push from `PoolManager` to its "subscribers" (of which `Resilience` is one). Once the initial monitor state is received, pool information is parsed and loaded into a local data structure (accessed via the `pool info` command).  The pool operations table is then built (accessed via the `pool ls` command).  The `excluded-pools` file is also reloaded at this point.
+
+##### What exactly does `UNINITIALIZED` mean for a pool?
+
+In addition to the usual pool status types (`ENABLED`, `READ_ONLY`, `DOWN`), `UNINITIALIZED` serves to indicate incomplete information on that pool from the `PoolMonitor`.  The transition from `UNINITIALIZED` to another state occurs when the resilience service comes on line, whether simultaneously with pool initialization or not.  The probability of pools going down at initialization is low, but it is possible that `Resilience` could go down and then restart to find a number of pools down.  In this case, the DOWN pools will be handled as usual (scheduled for scans).  On the other hand, it is preferable not to treat the transition to `READ_ONLY`/`ENABLED` as a restart when coming out of `UNINITIALIZED`, since the majority of pools will most of the time initialize to a viable readable status, so handling this transition would unnecessarily provoke an immediate system-wide scan.
+
+During this phase of initialization, message handling is still inactive; hence any incoming messages are temporarily cached.  When the pool info and operation tables have been populated, the backlogged messages are handled.  At the same time, message handling is also activated.  Up until this point, issuing any admin commands requiring access to `resilience` service state will result in a message that the system is initializing:
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > diag
+    Resilience is not yet initialized; use 'show pinboard' to see progress, or 'enable' to re-initialize if previously disabled.
+
+After this point, admin commands become viable and the pool information is periodically refreshed (every 30 seconds, in response to the `PoolMonitor` message).  Changes in pool state or pool group and storage unit composition are recorded and appropriate action, if necessary, is taken.  
+
+The final step in initialization is to reload any operations from the checkpoint file.  
+
+> This can be a lengthy procedure if the file is large, but should pose no particular issues, since the system treats these updates as if it were receiving cache location messages from the `namespace`.
+
 #### A pool goes down or is reported as dead
 
 `Resilience` considers pools viable until they become unreadable.  If a pool is read-only, its files will still be counted as accessible replicas, and will be used as potential sources for copying (naturally, the pool is excluded as target for new copies).  Once a pool becomes entirely disabled, `Resilience` will mark it as `DOWN` and queue it for an eventual scan.  The scan will be activated as soon as the expiration of the grace period for that pool has been detected by the pool "watchdog" (which wakes up every three minutes by default).
@@ -439,29 +477,6 @@ Scans can take some time to complete, depending on how big the pool is.  If ther
 ##### Why don't I see a value for the 'total' on the admin `pool ls` output for a `RUNNING` pool operation?
 
 When a pool is scanned, a query is run against `Chimera` to collect all the `pnfsids` associated with `ONLINE` files on the given pool.  The scanning processes the results from the query via a cursor, so each file is checked and queued for treatment if necessary, in order.  This looping through the results can very easily take longer than it does for some of the operations it has created to be run and to complete.  But the total number of files to process is only known at the end of this loop.  So it is possible to see a value for the number of files processed so far before seeing the total.  Obviously, only when the total exists can the % value be computed.
-
-#### Resilience is initialized (service start)
-
-Should the `resilience` service go offline, nothing special occurs when it is restarted.  That is, it will simply go through the full re-initialization procedures.
-
-Initialization steps are reported at the logging `INFO` level, and can be observed from the pinboard:
-
-    [fndcatemp2] (Resilience@resilienceDomain) admin > show pinboard
-    11:50:50 AM [pool-9-thread-1] [] Waiting for pool monitor refresh notification.
-    11:50:50 AM [pool-9-thread-1] [] Received pool monitor; loading pool information.
-    11:50:50 AM [pool-9-thread-1] [] Loading pool operations.
-    11:50:50 AM [pool-9-thread-1] [] Pool maps reloaded; initializing ...
-    11:50:50 AM [pool-9-thread-1] [] Pool maps initialized; delivering backlog.
-    11:50:50 AM [Consumer] [] Backlogged messages consumer exiting.
-    11:50:50 AM [pool-9-thread-1] [] Messages are now activated; starting pnfs consumer.
-    11:50:50 AM [pool-9-thread-1] [] Pnfs consumer is running; activating admin commands.
-    11:50:50 AM [Reloader] [] Done reloading backlogged messages.
-    11:50:50 AM [pool-9-thread-1] [] Starting the periodic pool monitor refresh check.
-    11:50:50 AM [pool-9-thread-1] [] Updating initialized pools.
-    11:50:50 AM [pool-9-thread-1] [] Admin access enabled; reloading checkpoint file.
-    11:50:50 AM [pool-9-thread-1] [] Checkpoint file finished reloading.
-
-`PoolMonitor` state is initially pulled from `PoolManager`, and thereafter refreshed every 30 seconds by a push from `PoolManager` to its "subscribers" (of which `Resilience` is one). Once the initial monitor state is received, pool information is parsed and loaded into a local data structure (accessed via the `pool info` command).  The pool operations table is then built (accessed via the `pool ls` command).  
 
 ### Some typical scenarios (2):  how do I ...?
 
