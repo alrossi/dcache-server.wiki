@@ -558,4 +558,6 @@ Once the pool scan completes, if the pool is no longer part of a resilient group
 
 #### Modify a resilient storage unit
 
+#### Manually schedule or cancel a pool scan
+
 ###Troubleshooting file operations
