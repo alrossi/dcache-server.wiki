@@ -614,9 +614,19 @@ There are, of course, several other ways of removing a pool from a resilient gro
     [fndcatemp2] (PoolManager@dCacheDomain) admin > psu removefrom pgroup res-group rw-dmsdca24-2
     [fndcatemp2] (Resilience@resilienceDomain) admin > pool include rw-dmsdca24-2
 
-#### Add a resilient group
+#### Add or remove a resilient group
 
-#### Remove a resilient group
+There is nothing special about adding or removing a resilient group.  Doing so will register the group in `resilience` as well:
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > \sp psu create pgroup r-test-group -resilient
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool group info r-test-group
+    Name         : r-test-group
+    Key          : 12
+
+even though at this point it is empty.  Once pools are added to this group, the behavior will be as indicated above.  To remove the group, remove all the pools first, let their scans complete, and then remove the group.  If you do not wish for pool scans to take place, then exclude the pools first.  For instance,
+
+
 
 #### Add a resilient storage unit
 
