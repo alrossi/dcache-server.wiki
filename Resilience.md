@@ -546,6 +546,8 @@ When a pool is removed from a resilient group, the pool needs to be scanned, bec
 
 Once the pool scan completes, if the pool is no longer part of a resilient group, it will be removed from the operation table.
 
+> The removal of a pool from the `psu` using `psu remove pool <name>` will also remove the pool from the `pool info` listing in `Resilience`.
+
 #### Add a resilient group
 
 #### Remove a resilient group
