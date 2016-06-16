@@ -518,7 +518,7 @@ Let us now say that we want to make this a resilient pool by adding it to a resi
        dmsdca22-8.1  (enabled=true;active=7;rdOnly=false;links=0;pgroups=1;hsm=[enstore];mode=enabled)
        rw-dmsdca24-1  (enabled=false;active=5;rdOnly=false;links=0;pgroups=1;hsm=[];mode=enabled)
 
-After the next monitor refresh, Resilience should show this pool as well:
+After the next monitor refresh, `Resilience` should show this pool as well:
 
     [fndcatemp2] (Resilience@resilienceDomain) admin > pool info rw-dmsdca24-1
     key		84
