@@ -412,7 +412,7 @@ Finally, the two `ctrl` commands can be used to verify or reset basic configurat
 
 Only a few properties can be reset using the ctrl commands shown above.  Please consult the documentation in the `resilience.properties` defaults for a fuller explanation of the tuning issues which pertain to resilience.  If adjustments to the preset values are made, remember to ensure that enough database connections remain available to service both `Chimera` operations and `Resilience` operations, and that these be properly matched to the number of threads responsible for the various operations, in order to avoid contention (see again, the explanation in the default properties file).
 
-### Some typical scenarios (1):  what happens when ...?
+### Some typical scenarios [I]:  what happens when ...?
 
 #### Resilience is initialized (service start)
 
@@ -439,7 +439,9 @@ Initialization steps are reported at the logging `INFO` level, and can be observ
 
 ##### What exactly does `UNINITIALIZED` mean for a pool?
 
-In addition to the usual pool status types (`ENABLED`, `READ_ONLY`, `DOWN`), `UNINITIALIZED` serves to indicate incomplete information on that pool from the `PoolMonitor`.  The transition from `UNINITIALIZED` to another state occurs when the resilience service comes on line, whether simultaneously with pool initialization or not.  The probability of pools going down at initialization is low, but it is possible that `Resilience` could go down and then restart to find a number of pools down.  In this case, the DOWN pools will be handled as usual (scheduled for scans).  On the other hand, it is preferable not to treat the transition to `READ_ONLY`/`ENABLED` as a restart when coming out of `UNINITIALIZED`, since the majority of pools will most of the time initialize to a viable readable status, so handling this transition would unnecessarily provoke an immediate system-wide scan.
+In addition to the usual pool status types (`ENABLED`, `READ_ONLY`, `DOWN`), `UNINITIALIZED` serves to indicate incomplete information on that pool from the `PoolMonitor`.  The transition from `UNINITIALIZED` to another state occurs when the resilience service comes on line, whether simultaneously with pool initialization or not.  
+
+> The probability of pools going down at initialization is low, but it is possible that `Resilience` could go down and then restart to find a number of pools down.  In this case, the `DOWN` pools will be handled as usual (see below).  On the other hand, it is preferable not to treat the transition to `READ_ONLY`/`ENABLED` as a "restart" when coming out of `UNINITIALIZED`, since the majority of pools will most of the time initialize to a viable readable status, and handling this transition would unnecessarily provoke an immediate system-wide scan.
 
 During this phase of initialization, message handling is still inactive; hence any incoming messages are temporarily cached.  When the pool info and operation tables have been populated, the backlogged messages are handled.  At the same time, message handling is also activated.  Up until this point, issuing any admin commands requiring access to `resilience` service state will result in a message that the system is initializing:
 
@@ -450,7 +452,7 @@ After this point, admin commands become viable and the pool information is perio
 
 The final step in initialization is to reload any operations from the checkpoint file.  
 
-> This can be a lengthy procedure if the file is large, but should pose no particular issues, since the system treats these updates as if it were receiving cache location messages from the `namespace`.
+> This can be a lengthy procedure if the file is large, but should pose no particular issues, since the system treats the reloaded operations as just another set of cache location updates and handles them accordingly.  
 
 #### A pool goes down or is reported as dead
 
@@ -478,9 +480,59 @@ Scans can take some time to complete, depending on how big the pool is.  If ther
 
 When a pool is scanned, a query is run against `Chimera` to collect all the `pnfsids` associated with `ONLINE` files on the given pool.  The scanning processes the results from the query via a cursor, so each file is checked and queued for treatment if necessary, in order.  This looping through the results can very easily take longer than it does for some of the operations it has created to be run and to complete.  But the total number of files to process is only known at the end of this loop.  So it is possible to see a value for the number of files processed so far before seeing the total.  Obviously, only when the total exists can the % value be computed.
 
-### Some typical scenarios (2):  how do I ...?
+### Some typical scenarios [II]:  how do I ...?
+
+During the normal operation of a resilient installation of dCache, changes to the number of pools, along with the creation and removal of storage classes or pool groups, will undoubtedly be necessary.  The following describes the steps to take and what response to expect from the `resilience` service in each case.
 
 #### Add a pool to a resilient group
+
+Let us assume that we have some new disk space available on node `dmsdca24`, and that we want to use it to host some pools.  Of course, the first steps are to prepare the appropriate partitions for the pools and to create the pool area (directory) with the necessary setup file for dCache (see "Configuring Pools" in the [Configuring dCache](https://www.dcache.org/manuals/Book-2.16/Book-fhs.shtml#in-install-configure) section of the dCache Book).  Once we have done that, and have also added the pool stanza to the layout file (_ibid_), we can proceed to add the pool to the `psu` (`PoolSelectionUnit`):
+
+    [fndcatemp2] (PoolManager@dCacheDomain) admin > \c PoolManager
+    psu create pool rw-dmsdca24-1 -disabled
+
+We can then start the pool on the host. It should then appear enabled: 
+
+    [fndcatemp2] (PoolManager@dCacheDomain) admin > psu ls -a  pool rw-dmsdca24-1 
+    rw-dmsdca24-1  (enabled=false;active=15;rdOnly=false;links=0;pgroups=0;hsm=[];mode=enabled)
+    linkList   :
+    pGroupList :
+
+Let us now say that we want to make this a resilient pool by adding it to a resilient pool group.  
+
+    [fndcatemp2] (PoolManager@dCacheDomain) admin > psu addto pgroup res-group rw-dmsdca24-1
+    [fndcatemp2] (PoolManager@dCacheDomain) admin > psu ls -a pgroup res-group
+    res-group
+     resilient = true
+     linkList :
+       res-link  (pref=10/10/-1/10;;ugroups=3;pools=1)
+     poolList :
+       dmsdca15-1  (enabled=true;active=14;rdOnly=false;links=0;pgroups=1;hsm=[enstore];mode=enabled)
+       dmsdca15-1.1  (enabled=true;active=10;rdOnly=false;links=0;pgroups=1;hsm=[enstore];mode=enabled)
+       ...
+       dmsdca22-8.1  (enabled=true;active=7;rdOnly=false;links=0;pgroups=1;hsm=[enstore];mode=enabled)
+       rw-dmsdca24-1  (enabled=false;active=5;rdOnly=false;links=0;pgroups=1;hsm=[];mode=enabled)
+
+After the next monitor refresh, Resilience should show this pool as well:
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool info rw-dmsdca24-1
+    key		84
+    name		rw-dmsdca24-1
+    tags		{hostname=dmsdca24.fnal.gov,rack=24-1}
+    mode		enabled
+    status		ENABLED
+    last update	Thu Jun 16 09:24:21 CDT 2016
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool ls rw-dmsdca24-1
+    rw-dmsdca24-1	(completed: 0 / 0 : ?%) – (updated: Thu Jun 16 09:25:42 CDT 2016)(scanned: Thu Jun 16 09:25:42 CDT 2016)(prev ENABLED)(curr ENABLED)(IDLE) 
+
+Note that _no scan_ is scheduled for this pool; it is treated as any new pool, passing from `UNINITIALIZED` to `ENABLED` (see above).  
+
+    WARNING:  If an existing pool with files (present in the namespace) is added to a resilient group, those
+              files will not be automatically scanned.  If an initial scan is desired, it should be scheduled
+              manually.
+
+
 
 #### Remove a pool from a resilient group
 
