@@ -495,8 +495,8 @@ We can then start the pool on the host. It should then appear enabled:
 
     [fndcatemp2] (PoolManager@dCacheDomain) admin > psu ls -a  pool rw-dmsdca24-1 
     rw-dmsdca24-1  (enabled=false;active=15;rdOnly=false;links=0;pgroups=0;hsm=[];mode=enabled)
-    linkList   :
-    pGroupList :
+      linkList   :
+      pGroupList :
 
 Let us now say that we want to make this a resilient pool by adding it to a resilient pool group.  
 
@@ -531,13 +531,12 @@ After the next monitor refresh, Resilience should show this pool as well:
     [fndcatemp2] (Resilience@resilienceDomain) admin > pool ls rw-dmsdca24-1
     rw-dmsdca24-1	(completed: 0 / 0 : ?%) – (updated: Thu Jun 16 09:25:42 CDT 2016)(scanned: Thu Jun 16 09:25:42 CDT 2016)(prev ENABLED)(curr ENABLED)(IDLE) 
 
-Note that _no scan_ is scheduled for this pool; it is treated as any new pool, passing from `UNINITIALIZED` to `ENABLED` (see above).  
+
+Note that _no scan_ is scheduled for this pool; it is treated as if it were a new pool (see above).  
 
     WARNING:  If an existing pool with files (present in the namespace) is added to a resilient group, those
               files will not be automatically scanned.  If an initial scan is desired, it should be scheduled
               manually.
-
-
 
 #### Remove a pool from a resilient group
 
