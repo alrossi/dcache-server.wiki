@@ -501,6 +501,11 @@ We can then start the pool on the host. It should then appear enabled:
 Let us now say that we want to make this a resilient pool by adding it to a resilient pool group.  
 
     [fndcatemp2] (PoolManager@dCacheDomain) admin > psu addto pgroup res-group rw-dmsdca24-1
+    [fndcatemp2] (Resilience@resilienceDomain) admin > \sp psu ls -a pool rw-dmsdca24-1
+    rw-dmsdca24-1  (enabled=false;active=19;rdOnly=false;links=0;pgroups=1;hsm=[];mode=enabled)
+      linkList   :
+      pGroupList : 
+        res-group(links=1; pools=35; resilient=true)
     [fndcatemp2] (PoolManager@dCacheDomain) admin > psu ls -a pgroup res-group
     res-group
      resilient = true
