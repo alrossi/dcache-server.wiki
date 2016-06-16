@@ -440,7 +440,28 @@ Scans can take some time to complete, depending on how big the pool is.  If ther
 
 When a pool is scanned, a query is run against `Chimera` to collect all the `pnfsids` associated with `ONLINE` files on the given pool.  The scanning processes the results from the query via a cursor, so each file is checked and queued for treatment if necessary, in order.  This looping through the results can very easily take longer than it does for some of the operations it has created to be run and to complete.  But the total number of files to process is only known at the end of this loop.  So it is possible to see a value for the number of files processed so far before seeing the total.  Obviously, only when the total exists can the % value be computed.
 
-#### Resilience itself goes down
+#### Resilience is initialized (service start)
+
+Should the `resilience` service go offline, nothing special occurs when it is restarted.  That is, it will simply go through the full re-initialization procedures.
+
+Initialization steps are reported at the logging `INFO` level, and can be observed from the pinboard:
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > show pinboard
+    11:50:50 AM [pool-9-thread-1] [] Waiting for pool monitor refresh notification.
+    11:50:50 AM [pool-9-thread-1] [] Received pool monitor; loading pool information.
+    11:50:50 AM [pool-9-thread-1] [] Loading pool operations.
+    11:50:50 AM [pool-9-thread-1] [] Pool maps reloaded; initializing ...
+    11:50:50 AM [pool-9-thread-1] [] Pool maps initialized; delivering backlog.
+    11:50:50 AM [Consumer] [] Backlogged messages consumer exiting.
+    11:50:50 AM [pool-9-thread-1] [] Messages are now activated; starting pnfs consumer.
+    11:50:50 AM [pool-9-thread-1] [] Pnfs consumer is running; activating admin commands.
+    11:50:50 AM [Reloader] [] Done reloading backlogged messages.
+    11:50:50 AM [pool-9-thread-1] [] Starting the periodic pool monitor refresh check.
+    11:50:50 AM [pool-9-thread-1] [] Updating initialized pools.
+    11:50:50 AM [pool-9-thread-1] [] Admin access enabled; reloading checkpoint file.
+    11:50:50 AM [pool-9-thread-1] [] Checkpoint file finished reloading.
+
+`PoolMonitor` state is initially pulled from `PoolManager`, and thereafter refreshed every 30 seconds by a push from `PoolManager` to its "subscribers" (of which `Resilience` is one). Once the initial monitor state is received, pool information is parsed and loaded into a local data structure (accessed via the `pool info` command).  The pool operations table is then built (accessed via the `pool ls` command).  
 
 ### Some typical scenarios (2):  how do I ...?
 
