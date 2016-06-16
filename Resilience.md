@@ -539,14 +539,72 @@ When the pool is added, a scan is scheduled for it.  In this case, since the poo
 
 When a pool is removed from a resilient group, the pool needs to be scanned, because the `ONLINE` files it contains constitute replicas, and as such, the respective counts for each will be diminished by 1.  Hence, you should observe the pool scheduled for a scan.  
 
-    [fndcatemp2] (PoolManager@dCacheDomain) admin > psu removefrom pgroup res-group rw-dmsdca24-4
+Here we walk through several steps to show `Resilience` put through its paces.
 
-    [fndcatemp2] (Resilience@resilienceDomain) admin > pool ls rw-dmsdca24-4
-    rw-dmsdca24-4	(completed: 0 / 0 : ?%) – (updated: Thu Jun 16 11:03:47 CDT 2016)(scanned: Thu Jun 16 09:49:02 CDT 2016)(prev ENABLED)(curr ENABLED)(WAITING) 
+First, let us remove a pool from a resilient pool group.
 
-Once the pool scan completes, if the pool is no longer part of a resilient group, it will be removed from the operation table.
+    [fndcatemp2] (PoolManager@dCacheDomain) admin > psu removefrom pgroup res-group rw-dmsdca24-2
+
+We observe the pool has been queued for a scan:
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool ls rw-
+    rw-dmsdca24-2	(completed: 0 / 0 : ?%) – (updated: Thu Jun 16 17:17:09 CDT 2016)(scanned: Thu Jun 16 17:14:33 CDT 2016)(prev ENABLED)(curr ENABLED)(WAITING) 
+    rw-dmsdca24-3	(completed: 0 / 0 : ?%) – (updated: Thu Jun 16 17:14:33 CDT 2016)(scanned: Thu Jun 16 17:14:33 CDT 2016)(prev UNINITIALIZED)(curr ENABLED)(IDLE) 
+    rw-dmsdca24-4	(completed: 0 / 0 : ?%) – (updated: Thu Jun 16 17:14:33 CDT 2016)(scanned: Thu Jun 16 17:14:33 CDT 2016)(prev UNINITIALIZED)(curr ENABLED)(IDLE)
+
+Because we are impatient and don't want to wait 3 minutes, let's wake up the sleeping watchdog:
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool ctrl run
+    Forced watchdog scan.
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool ls rw-dmsdca24-2
+    rw-dmsdca24-2	(completed: 0 / 0 : ?%) – (updated: Thu Jun 16 17:17:19 CDT 2016)(scanned: Thu Jun 16 17:14:33 CDT 2016)(prev ENABLED)(curr ENABLED)(RUNNING) 
+
+Shortly thereafter, we can see it is doing some work:
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool ls rw-dmsdca24-2
+    rw-dmsdca24-2	(completed: 491 / ? : ?%) – (updated: Thu Jun 16 17:17:19 CDT 2016)(scanned: Thu Jun 16 17:14:33 CDT 2016)(prev ENABLED)(curr ENABLED)(RUNNING) 
+
+Because this is a demo pool, there aren't many files, so the scan completes about contemporaneously with the actual copies.  Upon termination, this pool is no longer resilient; as such, there should not be any operation recorded for it in the pool operation table any more.  Thus, only the other two "rw-" pools appear now:
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool ls rw-
+    rw-dmsdca24-3	(completed: 0 / 0 : ?%) – (updated: Thu Jun 16 17:14:33 CDT 2016)(scanned: Thu Jun 16 17:14:33 CDT 2016)(prev UNINITIALIZED)(curr ENABLED)(IDLE) 
+    rw-dmsdca24-4	(completed: 0 / 0 : ?%) – (updated: Thu Jun 16 17:14:33 CDT 2016)(scanned: Thu Jun 16 17:14:33 CDT 2016)(prev UNINITIALIZED)(curr ENABLED)(IDLE) 
+
+Now, just to spot check that everything is right with the world, let's look at the recent operations, pick a `pnfsid`, and spot check its copies.
+
+     [fndcatemp2] (Resilience@resilienceDomain) admin > history
+     … [many other files]
+     Thu Jun 16 17:17:23 CDT 2016 (00008F22B12729CE458596DE47E00411D68C REPLICA)(COPY DONE)(parent 20, retried 0) 
+     … [many other files]
+
+     [fndcatemp2] (Resilience@resilienceDomain) admin > \sn cacheinfoof 00008F22B12729CE458596DE47E00411D68C
+     dmsdca15-1 dmsdca15-1.1 dmsdca16-2.1 rw-dmsdca24-2
+
+     [fndcatemp2] (Resilience@resilienceDomain) admin > \sn storageinfoof 00008F22B12729CE458596DE47E00411D68C
+     size=1;new=false;stored=false;sClass=resilient-4.dcache-devel-test;cClass=-;hsm=enstore;accessLatency=ONLINE;retentionPolicy=REPLICA;path=<Unknown>;group=resilient-4;family=dcache-devel-test;bfid=<Unknown>;volume=<unknown>;location=<unknown>;
+
+The storage class/unit for this file (resilient-4.dcache-devel-test@enstore) requires 3 copies; there are indeed three, plus the no-longer valid location which we just removed from resilience handling.
+
+Now let's add this pool back into a different resilient group.
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > \sp psu addto pgroup rns-group rw-dmsdca24-2
+    
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool ls rw-
+    rw-dmsdca24-2 (completed: 0 / 0 : ?%) – (updated: Thu Jun 16 17:19:13 CDT 2016)(scanned: Thu Jun 16 17:19:13 CDT 2016)(prev UNINITIALIZED)(curr ENABLED)(WAITING) 
+
+As should be expected, another scan is scheduled.  After the scan completes, we can now see from `history` that there were `REMOVE` operations going on; and indeed,
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > \sn cacheinfoof 00008F22B12729CE458596DE47E00411D68C
+    dmsdca15-1 dmsdca15-1.1 dmsdca16-2.1
+
+one of the redundant locations (in this case, the pool added back; the remove target is selected at random) is gone.
 
 > The removal of a pool from the `psu` using `psu remove pool <name>` will also remove the pool from the `pool info` listing in `Resilience`.
+
+    WARNING:  do not remove the pool from the psu using `psu remove pool <name>` until the scan of the pool has completed. Otherwise, its reference will no longer be visible to `resilience`, and the scan will fail.
+
+
 
 #### Add a resilient group
 
