@@ -604,7 +604,15 @@ one of the redundant locations (in this case, the pool added back; the remove ta
 
     WARNING:  do not remove the pool from the psu using `psu remove pool <name>` until the scan of the pool has completed. Otherwise, its reference will no longer be visible to `resilience`, and the scan will fail.
 
+There are, of course, several other ways of removing a pool from a resilient group.  For instance, one could disable the pool, let resilience handle it as a DOWN pool, and then when the scan completes, set the pool to EXCLUDED, and then remove it from the pool group.  (To make it disappear from the pool operation table, you would need to set it back to included, however).  Thus this sequence would also work:
 
+    [fndcatemp2] (Resilience@resilienceDomain) admin > \s rw-dmsdca24-2 pool disable -strict
+    ...
+    (after the DOWN scan has completed)
+    ...
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool exclude rw-dmsdca24-2
+    [fndcatemp2] (PoolManager@dCacheDomain) admin > psu removefrom pgroup res-group rw-dmsdca24-2
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool include rw-dmsdca24-2
 
 #### Add a resilient group
 
