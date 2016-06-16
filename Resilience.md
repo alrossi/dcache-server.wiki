@@ -537,14 +537,14 @@ When the pool is added, a scan is scheduled for it.  In this case, since the poo
 
 #### Remove a pool from a resilient group
 
-When a pool is removed from a resilient group, the pools needs to be scanned, because the ONLINE files it contains constitute replicas, and as such, the respective counts for each will be diminished by 1.  Hence, you should observe the pool scheduled for a scan.  
+When a pool is removed from a resilient group, the pool needs to be scanned, because the `ONLINE` files it contains constitute replicas, and as such, the respective counts for each will be diminished by 1.  Hence, you should observe the pool scheduled for a scan.  
 
     [fndcatemp2] (PoolManager@dCacheDomain) admin > psu removefrom pgroup res-group rw-dmsdca24-4
 
     [fndcatemp2] (Resilience@resilienceDomain) admin > pool ls rw-dmsdca24-4
     rw-dmsdca24-4	(completed: 0 / 0 : ?%) – (updated: Thu Jun 16 11:03:47 CDT 2016)(scanned: Thu Jun 16 09:49:02 CDT 2016)(prev ENABLED)(curr ENABLED)(WAITING) 
 
-
+Once the pool scan completes, if the pool is no longer part of a resilient group, it will be removed from the operation table.
 
 #### Add a resilient group
 
