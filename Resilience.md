@@ -486,7 +486,7 @@ During the normal operation of a resilient installation of dCache, changes to th
 
 #### Add a pool to a resilient group
 
-Let us assume that we have some new disk space available on node `dmsdca24`, and that we want to use it to host some pools.  Of course, the first steps are to prepare the appropriate partitions for the pools and to create the pool area (directory) with the necessary setup file for dCache (see "Configuring Pools" in the [Configuring dCache](https://www.dcache.org/manuals/Book-2.16/Book-fhs.shtml#in-install-configure) section of the dCache Book).  Once we have done that, and have also added the pool stanza to the layout file (_ibid_), we can proceed to add the pool to the `psu` (`PoolSelectionUnit`):
+Let us assume that we have some new disk space available on node `dmsdca24`, and that we want to use it to host some pools.  Of course, the first steps are to prepare the appropriate partitions for the pools and to create the pool area (directory) with the necessary setup file for dCache (see "Creating and configuring pools" in the [Configuring dCache](https://www.dcache.org/manuals/Book-2.16/Book-fhs.shtml#in-install-configure) section of the dCache Book).  Once we have done that, and have also added the pool stanza to the layout file (_ibid_), we can proceed to add the pool to the `psu` (`PoolSelectionUnit`):
 
     [fndcatemp2] (PoolManager@dCacheDomain) admin > \c PoolManager
     psu create pool rw-dmsdca24-1 -disabled
