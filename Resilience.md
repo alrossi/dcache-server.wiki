@@ -222,9 +222,9 @@ This feature has been held over in the new `resilience` service.
 
 The `pool exclude` command interferes with the normal operation of `resilience`; use in the wrong circumstances may easily lead to inconsistent state.
 
-    WARNING:  Only use 'pool exclude' for temporary situations, 
+    WARNING:  Only use 'pool exclude' for temporary situations 
               when the location(s) excluded will eventually be restored 
-              to resilience management, or when the locations on those 
+              to resilience management; or when the locations on those 
               pools are actually being migrated or deleted from the 
               namespace.
 
@@ -253,7 +253,9 @@ When rebalancing is completed, be sure to set the pools back to active resilienc
 (Note that only `EXCLUDED` pools are affected by the `include` command, so the general regex used here is safe.)
 
 ***
-    BEST PRACTICE:  Disable resilience on the pertinent pools by setting them to `EXCLUDED` before doing a rebalance.
+    BEST PRACTICE:  Disable resilience on the pertinent pools 
+                    by setting them to `EXCLUDED` before doing 
+                    a rebalance.
 ***
 
 ### Resilience home
@@ -584,13 +586,15 @@ Shortly thereafter, we can see it is doing some work:
     [fndcatemp2] (Resilience@resilienceDomain) admin > pool ls rw-dmsdca24-2
     rw-dmsdca24-2	(completed: 491 / ? : ?%) – (updated: Thu Jun 16 17:17:19 CDT 2016)(scanned: Thu Jun 16 17:14:33 CDT 2016)(prev ENABLED)(curr ENABLED)(RUNNING) 
 
-Because this is a demo pool, there aren't many files, so the scan completes about contemporaneously with the actual copies.  Upon termination, this pool is no longer resilient; as such, there should not be any operation recorded for it in the pool operation table any more.  Thus, only the other two "rw-" pools appear now:
+Because this is a demo pool, there aren't many files, so the scan completes nearly simultaneously with the actual copies, so there is not enough of a lag to see a "% complete" reported.  
+
+Upon termination, this pool is no longer resilient; as such, there should not be any operation recorded for it in the pool operation table any more; only the other two "rw-" pools still appear:
 
     [fndcatemp2] (Resilience@resilienceDomain) admin > pool ls rw-
     rw-dmsdca24-3	(completed: 0 / 0 : ?%) – (updated: Thu Jun 16 17:14:33 CDT 2016)(scanned: Thu Jun 16 17:14:33 CDT 2016)(prev UNINITIALIZED)(curr ENABLED)(IDLE) 
     rw-dmsdca24-4	(completed: 0 / 0 : ?%) – (updated: Thu Jun 16 17:14:33 CDT 2016)(scanned: Thu Jun 16 17:14:33 CDT 2016)(prev UNINITIALIZED)(curr ENABLED)(IDLE) 
 
-Now, just to spot check that everything is right with the world, let's look at the recent operations, pick a `pnfsid`, and spot check its copies.
+Now, just to spot check that everything is right with the world, let's look at the recent operations, pick a `pnfsid`, and find its locations (replicas).
 
      [fndcatemp2] (Resilience@resilienceDomain) admin > history
      … [many other files]
@@ -603,7 +607,7 @@ Now, just to spot check that everything is right with the world, let's look at t
      [fndcatemp2] (Resilience@resilienceDomain) admin > \sn storageinfoof 00008F22B12729CE458596DE47E00411D68C
      size=1;new=false;stored=false;sClass=resilient-4.dcache-devel-test;cClass=-;hsm=enstore;accessLatency=ONLINE;retentionPolicy=REPLICA;path=<Unknown>;group=resilient-4;family=dcache-devel-test;bfid=<Unknown>;volume=<unknown>;location=<unknown>;
 
-The storage class/unit for this file (resilient-4.dcache-devel-test@enstore) requires 3 copies; there are indeed three, plus the no-longer valid location which we just removed from resilience handling.
+The storage class/unit for this file (resilient-4.dcache-devel-test@enstore) happens to require three copies; there are indeed three, plus the no-longer valid location which we just removed from resilience handling.
 
 Now let's add this pool back into a different resilient group.
 
@@ -619,19 +623,21 @@ As should be expected, another scan is scheduled.  After the scan completes, we 
 
 one of the redundant locations (in this case, the pool added back; the remove target is selected at random) is gone.
 
-> The removal of a pool from the `psu` using `psu remove pool <name>` will also remove the pool from the `pool info` listing in `Resilience`.
+> The removal of a pool from the `psu` using `psu remove pool <name>` will also remove the pool from the pool info listing in `Resilience`; however, if the pool keeps connecting (i.e., it has not been stopped), its entry will continue to appear in the `PoolMonitor`, and thus also in the internal `resilience` table.
 
-    WARNING:  do not remove the pool from the psu using `psu remove pool <name>` until the scan of the pool has completed. Otherwise, its reference will no longer be visible to `resilience`, and the scan will fail.
+    WARNING:  do **NOT** remove the pool from the psu using 
+             `psu remove pool <name>` until the scan of the 
+              pool has completed. Otherwise, its reference 
+              will no longer be visible to `resilience`, 
+              and the scan will partially or completely fail.
 
-There are, of course, several other ways of removing a pool from a resilient group.  For instance, one could disable the pool, let resilience handle it as a `DOWN` pool, and then when the scan completes, set the pool to `EXCLUDED`, and remove it from the pool group.  (To make it disappear from the pool operation table, you would need to invoke include on it, however).  Thus this sequence would also work:
+One could also disable the pool, let resilience handle it as a `DOWN` pool, and then when the scan completes, remove it from the pool group.  The removal in this case should not trigger an additional scan, since the pool is DOWN and has already been processed. Thus this sequence would also work:
 
     [fndcatemp2] (Resilience@resilienceDomain) admin > \s rw-dmsdca24-2 pool disable -strict
     ...
     (after the DOWN scan has completed)
     ...
-    [fndcatemp2] (Resilience@resilienceDomain) admin > pool exclude rw-dmsdca24-2
     [fndcatemp2] (PoolManager@dCacheDomain) admin > psu removefrom pgroup res-group rw-dmsdca24-2
-    [fndcatemp2] (Resilience@resilienceDomain) admin > pool include rw-dmsdca24-2
 
 #### Add or remove a resilient group
 
