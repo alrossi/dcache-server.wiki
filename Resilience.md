@@ -685,7 +685,7 @@ One could of course also change the global setting for the grace periods using `
     scan window set to 24 HOURS
     period set to 3 MINUTES
 
-Any scan operation, however initiated, can by cancelled manually by issuing the `pool cancel` command.  The command has a number of options, but perhaps the most important is `-includeChildren`; this means that, aside from resetting to idle the pool operation in question, all of its incomplete child (i.e., file) operations will also be immediately cancelled and removed from the file operation table.  File operations can also be cancelled individually (see below).
+Any scan operation, however initiated, can by cancelled manually by issuing the `pool cancel` command.  This has a number of options, but perhaps the most important is `-includeChildren`; this indicates that, aside from resetting to idle the pool operation in question (and cancelling the underlying database query if it is still running), all of the incomplete child (i.e., file) operations scheduled thus far will also be immediately cancelled and removed from the file operation table.  File operations can also be cancelled individually (see below).
 
 #### Add or remove a resilient storage unit
 
@@ -725,5 +725,10 @@ Removing a unit also will not trigger an immediate response from Resilience, tho
 
 There are two possible modifications to a resilient storage unit.  One would be to change the required number of replicas, and the other, the tag constraints.  In the first case, copy or remove operations will be triggered according to whether there are now not enough or too many replicas.  In the latter, both removes and copies may occur in order to redistribute the existing files to satisfy the new partitioning by pool tag.  In both cases, all the pools in all the pool groups to which the storage unit is linked will be scheduled for scans.
 
-
 ###Troubleshooting file operations
+
+Intervention to rectify `Resilience` handling should be needed infrequently, but it is not impossible that copy or remove jobs may not be running to completion (for instance, due to lost network connections from which `Resilience` could not recover).
+
+There are several palliatives available short of restarting the `resilience` Domain in these cases.
+
+
