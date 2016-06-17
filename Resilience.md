@@ -624,9 +624,9 @@ There is nothing special about adding or removing a resilient group.  Doing so w
     Name         : r-test-group
     Key          : 12
 
-even though at this point it is empty.  Once pools are added to this group, the behavior will be as indicated above.  To remove the group, remove all the pools first, let their scans complete, and then remove the group.  If you do not wish for pool scans to take place, then exclude the pools first.  For instance,
+even though at this point it is empty.  Once pools are added to this group, the behavior will be as indicated above.  To remove the group, remove all the pools first, let their scans complete, and then remove the group.  If you do not wish for pool scans to take place, then exclude the pools first.
 
-
+> If an excluded pool is removed from its resilient group, the pool operation will be removed from the operation table (without a scan having been initiated).
 
 #### Add a resilient storage unit
 
