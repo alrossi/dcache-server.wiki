@@ -558,29 +558,23 @@ Now, just to spot check that everything is right with the world, let's examine t
 
 The storage class/unit for this file (resilient-4.dcache-devel-test@enstore) happens to require three copies; there are indeed three, plus the no-longer valid location which we just removed from resilience handling.
 
-    NOTE:  removing a pool from a resilient pool group 
-           will not deleted the files it contains from 
-           the namespace.
+    WARNING:  removing a pool from a resilient pool group will not automatically 
+              delete the files it contains from either the pool or the namespace.
 
-    NOTE:  if a pool is moved from one resilient pool group 
-           to another, the new replica counts for its files
-           will be seen in the context of the new group; this
-           may lead to the creation of new copies on the
-           pools of the new group, since the other locations
-           no longer count.  The process will NOT eliminate
-           the older locations.  
+    WARNING:  if a pool is moved from one resilient pool group to another, the new 
+              replica counts for its files will be seen in the context of the new 
+              group; this probably will lead to the creation of new copies on the 
+              pools of the new group, since the other locations no longer count. 
 
-    BEST PRACTICE:  Do not add a pool to a new pool group
-                    without first migrating its files
-                    to the target group, or deleting them.
+    BEST PRACTICE:  Do not add a non-empty pool to a resilient pool group without 
+                    first migrating or deleting its files.
 
 > The removal of a pool from the `psu` using `psu remove pool <name>` will also remove the pool from the pool info listing in `Resilience`; however, if the pool keeps connecting (i.e., it has not been stopped), its entry will continue to appear in the `PoolMonitor`, and thus also in the internal `resilience` table.
 
-    WARNING:  do **NOT** remove the pool from the psu using 
-             `psu remove pool <name>` until the scan of the 
-              pool has completed. Otherwise, its reference 
-              will no longer be visible to `resilience`, 
-              and the scan will partially or completely fail.
+    WARNING:  do **NOT** remove the pool from the psu using `psu remove pool <name>` 
+              until the scan of the pool has completed. Otherwise, its reference 
+              will no longer be visible to `resilience`,  and the scan will partially 
+              or completely fail.
 
 One could also disable the pool, let resilience handle it as a `DOWN` pool, and then when the scan completes, remove it from the pool group.  The removal in this case should not trigger an additional scan, since the pool is DOWN and has already been processed. Thus this sequence would also work:
 
@@ -600,27 +594,17 @@ There is nothing special about adding or removing a resilient group.  Doing so w
     Name         : r-test-group
     Key          : 12
 
-even though at this point it is empty.  Once pools are added to this group, the behavior will be as indicated above.  To remove the group, remove all the pools first, let their scans complete, and then remove the group.
-
-> If an excluded pool is removed from its resilient group, the pool operation will be removed from the operation table (without a scan having been initiated).  Remember that in this case, the replicas on the removed pool will still "count" for resilience.  
+even though at this point it is empty.  Once pools are added to this group, the behavior will be as indicated above.  To remove the group, remove all the pools first, let their scans complete, and then remove the group. 
 
 > As mentioned above (see the warning under **Defining a resilient group**), it is not possible to use the admin shell to demote a resilient pool group to non-resilient status.
 
-#### Add a resilient storage unit
-
-#### Remove a resilient storage unit
-
-#### Modify a resilient storage unit
-
-#### Manually schedule or cancel a pool scan
-
-#### Pool "exclusion"
+#### Exclude a pool from resilience handling
 
 During normal operation, the `resilience` service should be expected to handle gracefully situations where a pool with many files, for one reason or another, goes offline.  Such an incident, even if the "grace period" value were set to 0, in initiating a large scan, should not bring the system down.  Obversely, should the pool come back on line, any such scan should be (and is) immediately canceled, and the pool rescheduled for a scan to remove unnecessary copies. So under most circumstances, no manual intervention or adjustment in this regard should be required.
 
-Nevertheless, admins may still feel the need to have a procedure whereby pools can be manually excluded temporarily from being handled by the `resilience` service.
+Nevertheless, temporary exclusion of one or more pools from being handled by the `resilience` service may be desirable in a few situations.
 
-The old `Replica Manager` provided for marking pools `OFFLINE` (a state distinct from `DOWN` or `disabled`).  Such pools were temporarily exempted from pool state change handling, but their files continued to "count" as valid replicas.
+The old `Replica Manager` provided for marking pools `OFFLINE` (a state distinct from `DOWN` or `disabled`).  Such pools were exempted from pool state change handling, but their files continued to "count" as valid replicas.
 
 This feature has been held over in the new `resilience` service.
 
@@ -631,23 +615,22 @@ This feature has been held over in the new `resilience` service.
 
 The `pool exclude` command interferes with the normal operation of `resilience`; use in the wrong circumstances may easily lead to inconsistent state.
 
-    WARNING:  Only use 'pool exclude' for temporary situations 
-              when the location(s) excluded will eventually be restored 
-              to resilience management; or when the locations on those 
-              pools are actually being migrated or deleted from the 
-              namespace.
+    WARNING:  Only use 'pool exclude' for temporary situations where the intention
+              is eventually to restore the excluded location(s) to resilience management; 
+              or when the locations on those pools are actually being migrated or 
+              deleted from the namespace.
 
-For an example of what could happen if this rule is not followed, see below under the scenario which discusses removal of a pool from a pool group.
+If, for instance, one set a pool to `EXCLUDED`, then removed the pool from a resilient group, the pool would disappear from the pool operation list (pool ls), but its replicas would still be counted by resilience.  One would then have to repair the situation manually, either by adding the pool back into the resilient group and then removing it correctly, or by manually deleting or migrating the files.
 
-One possible use case for `pool exclude` follows.
+`pool exclude` is useful for doing manual migrations on resilient pool groups, but caution should be taken when applying it.
 
-#### Resilience and rebalancing
+#### Resilience and migration/rebalancing
 
-Rebalancing should be required less often on resilient pools; but if you should decide to rebalance a resilient pool group, be sure to disable resilience on that pool.  One could do this by stopping resilience altogether,
+Rebalancing should be required less often on resilient pools; but if you should decide to rebalance a resilient pool group, or need to migrate files from one pool group to another, be sure to disable resilience on all those pools.  One could do this by stopping resilience altogether,
 
     \s Resilience disable strict
 
-but this of course would stop `Resilience` from processing other resilient groups besides the one being rebalanced.  The alternative is to use the exclude command one or more times with expressions matching the pools you are interested in rebalancing: 
+but this of course would stop the processing of other resilient groups not involved in the operation.  The alternative is to use the `exclude` command one or more times with expressions matching the pools you are interested in: 
 
     \s Resilience pool exclude <exp1>
     \s Resilience pool exclude <exp2>
@@ -655,16 +638,26 @@ but this of course would stop `Resilience` from processing other resilient group
 
 Note that the exclusion of a pool inside `Resilience` will survive a restart of the service because excluded pools are written out to a file (`excluded-pools`; see below) which is read back in on initialization. 
 
-When rebalancing is completed, be sure to set the pools back to active resilience control:
+When rebalancing or migration is completed, be sure to set the pools back to active resilience control:
 
     \s Resilience pool include .*
 
 (Note that only `EXCLUDED` pools are affected by the `include` command, so the general regex used here is safe.)
 
 ***
-    BEST PRACTICE:  Disable resilience on the pertinent pools 
-                    by setting them to `EXCLUDED` before doing 
-                    a rebalance.
+    BEST PRACTICE:  Disable resilience on the pertinent pools by setting them to 
+                    `EXCLUDED` before doing a rebalance or migration.
 ***
+
+#### Manually schedule or cancel a pool scan
+
+#### Add a resilient storage unit
+
+#### Remove a resilient storage unit
+
+#### Modify a resilient storage unit
+
+
+
 
 ###Troubleshooting file operations
