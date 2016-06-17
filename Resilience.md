@@ -624,7 +624,7 @@ If, for instance, one set a pool to `EXCLUDED`, then removed the pool from a res
 
 `pool exclude` is useful for doing manual migrations on resilient pool groups, but caution should be taken when applying it.
 
-#### Resilience and migration/rebalancing
+#### Rebalance or migrate a resilient pool (group)
 
 Rebalancing should be required less often on resilient pools; but if you should decide to rebalance a resilient pool group, or need to migrate files from one pool group to another, be sure to disable resilience on all those pools.  One could do this by stopping resilience altogether,
 
