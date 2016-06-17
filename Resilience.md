@@ -440,7 +440,7 @@ If a scan on the pool is currently running when the pool comes back up, it will 
 
 Note that `Resilience` always does the same thing on a scan, whether triggered by a change from `UP` to `DOWN` or vice versa:  it checks the countable replicas of a file, compares them to the required number, and takes the appropriate action (either copy or remove).
 
-#### Several pools go offline simultaneously
+#### Several pools go off line simultaneously
 
 Each will be treated as above.  By default, five scans are allowed to run simultaneously.  If there are more scans than five, they will continue in the `WAITING` state until a slot becomes available.
 
