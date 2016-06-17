@@ -727,9 +727,9 @@ There are two possible modifications to a resilient storage unit.  One would be 
 
 ###Troubleshooting file operations
 
-Intervention to rectify resilience handling should be needed infrequently, but it is not impossible that copy or remove jobs may not run to completion (for instance, due to lost network connections from which `Resilience` could not recover).
+Intervention to rectify resilience handling should hopefully be needed infrequently; yet it is not impossible for copy or remove jobs not to run to completion (for instance, due to lost network connections from which `Resilience` could not recover).
 
-There are several palliatives available short of restarting the `resilience` Domain in these cases.
+There are several palliatives available short of restarting the `resilience` domain in these cases.
 
 One can try to identify which operations are stuck in the RUNNING state for a long period:
 
