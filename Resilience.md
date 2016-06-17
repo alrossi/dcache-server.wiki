@@ -748,9 +748,9 @@ Should none of the file operations be making progress, or if there are `WAITING`
 
 but the bug may present itself again.  
 
-The above `ctrl` command is nevertheless useful for attempting recovery without stopping all of `Resilience`;   one can similarly start and stop the pool operation consumer using `pool ctrl`.  All of Resilience can also be stopped and restarted without bringing down the entire domain (should you be running other services in it alongside `resilience`) using `disable -strict` and `enable`.
+The above `ctrl` command is nevertheless useful for attempting recovery without stopping all of `Resilience`;   one can similarly start and stop the pool operation consumer using `pool ctrl`.  The `resilience` service as a whole can also be stopped and restarted (should you be running other services in the same domain) using `disable -strict` and `enable`.
 
-Another potentially useful diagnostic tool is to momentarily pause the handling of incoming messages:
+Another potentially useful diagnostic procedure is to pause the handling of new or deleted file locations:
 
     disable
     ...
