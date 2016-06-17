@@ -685,17 +685,43 @@ One could of course also change the global setting for the grace periods using `
     scan window set to 24 HOURS
     period set to 3 MINUTES
 
-#### Add a resilient storage unit
+#### Add or remove a resilient storage unit
 
 Adding a resilient storage unit from scratch would involve creating the unit and adding it to a unit group.
 
+    \sp psu create unit -store resilient-5.dcache-devel-test@enstore
+    \sp psu set storage unit -required=4 resilient-5.dcache-devel-test@enstore
+    \sp psu addto ugroup resilient resilient-5.dcache-devel-test@enstore
 
+None of these actions triggers an immediate response from `Resilience`, though the unit does show up as registered:
 
-#### Remove a resilient storage unit
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool group info -showUnits res-group
+    Name         : res-group
+    Key          : 9
+        resilient-0.dcache-devel-test@enstore
+        resilient-4.dcache-devel-test@enstore
+        resilient-1.dcache-devel-test@enstore
+        resilient-5.dcache-devel-test@enstore
+        resilient-3.dcache-devel-test@enstore
+        resilient-2.dcache-devel-test@enstore
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool group info -showUnits rss-group
+    Name         : rss-group
+    Key          : 11
+        resilient-0.dcache-devel-test@enstore
+        resilient-4.dcache-devel-test@enstore
+        resilient-1.dcache-devel-test@enstore
+        resilient-5.dcache-devel-test@enstore
+        resilient-3.dcache-devel-test@enstore
+        resilient-2.dcache-devel-test@enstore
+
+If this is a new group, the appropriate tag must be set on any target directories for the files that belong to it.
+
+Removing a unit also will not trigger an immediate response from Resilience, though once again the unit will be unregistered internally.
 
 #### Modify a resilient storage unit
 
-
+There are two possible modifications to a resilient storage unit.  One would be to change the required number of replicas, and the other, the tag constraints.  In the first case, copy or remove operations will be triggered according to whether there are now not enough or too many replicas.  In the latter, both removes and copies may occur in order to redistribute the existing files to satisfy the new partitioning by pool tag.  In both cases, all the pools in all the pool groups to which the storage unit is linked will be scheduled for scans.
 
 
 ###Troubleshooting file operations
