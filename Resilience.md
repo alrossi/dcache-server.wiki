@@ -727,8 +727,33 @@ There are two possible modifications to a resilient storage unit.  One would be 
 
 ###Troubleshooting file operations
 
-Intervention to rectify `Resilience` handling should be needed infrequently, but it is not impossible that copy or remove jobs may not be running to completion (for instance, due to lost network connections from which `Resilience` could not recover).
+Intervention to rectify resilience handling should be needed infrequently, but it is not impossible that copy or remove jobs may not run to completion (for instance, due to lost network connections from which `Resilience` could not recover).
 
 There are several palliatives available short of restarting the `resilience` Domain in these cases.
 
+One can try to identify which operations are stuck in the RUNNING state for a long period:
 
+    file ls -lastUpdateBefore=2016/06/17-12:00:00 -state=RUNNING
+
+If no progress is being made, one can cancel these operations (and allow them to be retried later):
+
+    file cancel -lastUpdateBefore=2016/06/17-12:00:00 -state=RUNNING
+
+> Note that with file cancellation, if the operation count is more than 1 (meaning it is scheduled to make or remove more than once), the operation will attempt the next pass.  To force immediate cancellation of the entire operation for such cases, add `-forceRemoval` to the command.
+
+Should none of the file operations being making progress, or if there are WAITING operations but nothing on the RUNNING queue, this is symptomatic of a bug, and should be reported to the dCache team.  One could try to restart the consumer in this case:
+
+    file ctrl shutdown
+    file ctrl start
+
+but the bug may present itself again.  
+
+The above `ctrl` command is useful, however, for attempting recovery without bringing down the entire domain (should you be running other services in it alongside `resilience`).  One can similarly start and stop the pool operation consumer using `pool ctrl`, and `disable` or `enable` the entire `resilience` service.
+
+Another potentially useful diagnostic tool is to momentarily pause the handling of incoming messages:
+
+    disable
+    ...
+    enable
+
+Without the -strict flag, disable stops the message handling, passing off the incoming messages to a file cache; when re-enabled, the messages are read back in.  This may help to determine if, for instance, pool scanning is making any progress by itself.
