@@ -741,14 +741,14 @@ If no progress is being made, one can cancel these operations (and allow them to
 
 > Note that with file cancellation, if the operation count is more than 1 (meaning it is scheduled to make or remove more than once), the operation will attempt the next pass.  To force immediate cancellation of the entire operation for such cases, add `-forceRemoval` to the command.
 
-Should none of the file operations being making progress, or if there are WAITING operations but nothing on the RUNNING queue, this is symptomatic of a bug, and should be reported to the dCache team.  One could try to restart the consumer in this case:
+Should none of the file operations be making progress, or if there are `WAITING` operations but nothing on the `RUNNING` queue, this is symptomatic of a bug, and should be reported to the dCache team.  One could try to restart the consumer in this case:
 
     file ctrl shutdown
     file ctrl start
 
 but the bug may present itself again.  
 
-The above `ctrl` command is useful, however, for attempting recovery without bringing down the entire domain (should you be running other services in it alongside `resilience`).  One can similarly start and stop the pool operation consumer using `pool ctrl`, and `disable` or `enable` the entire `resilience` service.
+The above `ctrl` command is nevertheless useful for attempting recovery without stopping all of `Resilience`;   one can similarly start and stop the pool operation consumer using `pool ctrl`.  All of Resilience can also be stopped and restarted without bringing down the entire domain (should you be running other services in it alongside `resilience`) using `disable -strict` and `enable`.
 
 Another potentially useful diagnostic tool is to momentarily pause the handling of incoming messages:
 
