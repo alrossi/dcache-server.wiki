@@ -199,9 +199,10 @@ When a file is originally written to a pool, `ONLINE` actually translates into "
 Pool-to-pool copying, especially of temporary replicas (such as during hot replication), does not _necessarily_ reproduce the source's sticky flags. `Resilience` guards against leaving such files without a sticky bit, because otherwise the counting procedure it utilizes to maintain the correct number of replicas for a file would be rendered less efficient.
 
 ***
-    BEST PRACTICE:  Hot replication should be turned off on resilient pools.  The required 
-                    number of replicas for files of a resilient storage unit should reflect 
-                    the estimated average usage as well as the available space.
+    BEST PRACTICE:  Hot replication should be turned off on resilient pools.   
+                    The required number of replicas for files of a resilient  
+                    storage unit should reflect the estimated average usage 
+                    as well as the available space.
 ***
 
 #### Pool "exclusion"
@@ -217,8 +218,20 @@ This feature has been held over in the new `resilience` service.
     \s Resilience pool exclude <regular expression>
     \s Resilience pool include <regular expression>
 
-One possible use case for this command follows.
- 
+##### When **NOT** to use `pool exclude`
+
+The `pool exclude` command interferes with the normal operation of `resilience`; use in the wrong circumstances may easily lead to inconsistent state.
+
+    WARNING:  Only use 'pool exclude' for temporary situations, 
+              when the location(s) excluded will eventually be restored 
+              to resilience management, or when the locations on those 
+              pools are actually being migrated or deleted from the 
+              namespace.
+
+For an example of what could happen if this rule is not followed, see below under the scenario which discusses removal of a pool from a pool group.
+
+One possible use case for `pool exclude` follows.
+
 #### Resilience and rebalancing
 
 Rebalancing should be required less often on resilient pools; but if you should decide to rebalance a resilient pool group, be sure to disable resilience on that pool.  One could do this by stopping resilience altogether,
@@ -232,6 +245,12 @@ but this of course would stop `Resilience` from processing other resilient group
     ...
 
 Note that the exclusion of a pool inside `Resilience` will survive a restart of the service because excluded pools are written out to a file (`excluded-pools`; see below) which is read back in on initialization. 
+
+When rebalancing is completed, be sure to set the pools back to active resilience control:
+
+    \s Resilience pool include .*
+
+(Note that only `EXCLUDED` pools are affected by the `include` command, so the general regex used here is safe.)
 
 ***
     BEST PRACTICE:  Disable resilience on the pertinent pools by setting them to `EXCLUDED` before doing a rebalance.
