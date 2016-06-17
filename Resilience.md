@@ -628,6 +628,10 @@ even though at this point it is empty.  Once pools are added to this group, the 
 
 > If an excluded pool is removed from its resilient group, the pool operation will be removed from the operation table (without a scan having been initiated).
 
+> As mentioned above, it is not possible to use the admin shell to demote a resilient pool group to non-resilient status.
+
+
+
 #### Add a resilient storage unit
 
 #### Remove a resilient storage unit
