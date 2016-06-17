@@ -685,6 +685,8 @@ One could of course also change the global setting for the grace periods using `
     scan window set to 24 HOURS
     period set to 3 MINUTES
 
+Any scan operation, however initiated, can by cancelled manually by issuing the `pool cancel` command.  The command has a number of options, but perhaps the most important is `-includeChildren`; this means that, aside from resetting to idle the pool operation in question, all of its incomplete child (i.e., file) operations will also be immediately cancelled and removed from the file operation table.  File operations can also be cancelled individually (see below).
+
 #### Add or remove a resilient storage unit
 
 Adding a resilient storage unit from scratch would involve creating the unit and adding it to a unit group.
