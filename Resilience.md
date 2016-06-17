@@ -620,7 +620,7 @@ The `pool exclude` command interferes with the normal operation of `resilience`;
               or when the locations on those pools are actually being migrated or 
               deleted from the namespace.
 
-If, for instance, one set a pool to `EXCLUDED`, then removed the pool from a resilient group, the pool would disappear from the pool operation list (pool ls), but its replicas would still be counted by resilience.  One would then have to repair the situation manually, either by adding the pool back into the resilient group and then removing it correctly, or by manually deleting or migrating the files.
+If, for instance, one set a pool to `EXCLUDED`, then removed the pool from a resilient group, the pool would disappear from the pool operation list (`pool ls`), but its replicas would still be counted by resilience.  One would then have to repair the situation manually, either by adding the pool back into the resilient group and then removing it correctly, or by manually deleting or migrating the files.
 
 `pool exclude` is useful for doing manual migrations on resilient pool groups, but caution should be taken when applying it.
 
@@ -638,20 +638,58 @@ but this of course would stop the processing of other resilient groups not invol
 
 Note that the exclusion of a pool inside `Resilience` will survive a restart of the service because excluded pools are written out to a file (`excluded-pools`; see below) which is read back in on initialization. 
 
-When rebalancing or migration is completed, be sure to set the pools back to active resilience control:
-
-    \s Resilience pool include .*
-
-(Note that only `EXCLUDED` pools are affected by the `include` command, so the general regex used here is safe.)
-
 ***
     BEST PRACTICE:  Disable resilience on the pertinent pools by setting them to 
                     `EXCLUDED` before doing a rebalance or migration.
 ***
 
+When rebalancing or migration is completed, be sure to set the pools back to active resilience control:
+
+    \s Resilience pool include .*
+
+(Note that only `EXCLUDED` pools are affected by the `include` command, so the general regex used here is safe.)  Re-inclusion sets the pools back to `IDLE`, and does not schedule them automatically for a scan, so if you wish to scan these pools before the periodic window elapses, a manual scan is required.
+
 #### Manually schedule or cancel a pool scan
 
+A scan can be manually scheduled for any resilient pool, including those in the `DOWN` or `EXCLUDED` states.
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool scan dmsdca18-2
+    Scans have been issued for:
+	dmsdca18-2
+	dmsdca18-2.1
+
+Note that if a pool is in the `WAITING` state as a result of a pool status change from UP to `DOWN` or vice versa, calling `pool scan` on it will override the grace period wait so that it will begin to run the next time the watchdog wakes up.
+
+    NOTE:  One can override the grace period for a waiting scan by calling 'pool scan'.
+
+One could of course also change the global setting for the grace periods using `pool ctrl`:
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool ctrl
+    down grace period 6 HOURS
+    restart grace period 6 HOURS
+    maximum concurrent operations 5
+    scan window set to 24 HOURS
+    period set to 3 MINUTES
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool ctrl reset -down=1 -unit=MINUTES
+    down grace period 1 MINUTES
+    restart grace period 6 HOURS
+    maximum concurrent operations 5
+    scan window set to 24 HOURS
+    period set to 3 MINUTES
+
+    [fndcatemp2] (Resilience@resilienceDomain) admin > pool ctrl reset -restart=1 -unit=MINUTES
+    down grace period 1 MINUTES
+    restart grace period 1 MINUTES
+    maximum concurrent operations 5
+    scan window set to 24 HOURS
+    period set to 3 MINUTES
+
 #### Add a resilient storage unit
+
+Adding a resilient storage unit from scratch would involve creating the unit and adding it to a unit group.
+
+
 
 #### Remove a resilient storage unit
 
