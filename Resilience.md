@@ -648,7 +648,7 @@ When rebalancing or migration is completed, be sure to set the pools back to act
 
     \s Resilience pool include .*
 
-(Note that only `EXCLUDED` pools are affected by the `include` command, so the general regex used here is safe.)  Re-inclusion sets the pools back to `IDLE`, and does not schedule them automatically for a scan, so if you wish to scan these pools before the periodic window elapses, a manual scan is required.
+(Note that only `EXCLUDED` pools are affected by the `include` command.)  Re-inclusion sets the pools back to `IDLE`, and does not schedule them automatically for a scan, so if you wish to scan these pools before the periodic window elapses, a manual scan is required.
 
 #### Manually schedule or cancel a pool scan
 
