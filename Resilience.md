@@ -566,8 +566,8 @@ The storage class/unit for this file (resilient-4.dcache-devel-test@enstore) hap
               group; this probably will lead to the creation of new copies on the 
               pools of the new group, since the other locations no longer count. 
 
-    BEST PRACTICE:  Do not add a non-empty pool to a resilient pool group without 
-                    first migrating or deleting its files.
+    BEST PRACTICE:  Do not add a non-empty pool to a new resilient pool group without 
+                    first migrating or, alternatively, deleting its files.
 
 > The removal of a pool from the `psu` using `psu remove pool <name>` will also remove the pool from the pool info listing in `Resilience`; however, if the pool keeps connecting (i.e., it has not been stopped), its entry will continue to appear in the `PoolMonitor`, and thus also in the internal `resilience` table.
 
