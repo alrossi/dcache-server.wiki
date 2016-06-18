@@ -636,7 +636,7 @@ but this of course would stop the processing of other resilient groups not invol
     \s Resilience pool exclude <exp2>
     ...
 
-Note that the exclusion of a pool inside `Resilience` will survive a restart of the service because excluded pools are written out to a file (`excluded-pools`; see below) which is read back in on initialization. 
+Note that the exclusion of a pool inside `Resilience` will survive a restart of the service because excluded pools are written out to a file (`excluded-pools`; see above) which is read back in on initialization. 
 
 ***
     BEST PRACTICE:  Disable resilience on the pertinent pools by setting them to 
