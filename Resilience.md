@@ -659,7 +659,7 @@ A scan can be manually scheduled for any resilient pool, including those in the 
 	dmsdca18-2
 	dmsdca18-2.1
 
-Note that if a pool is in the `WAITING` state as a result of a pool status change from UP to `DOWN` or vice versa, calling `pool scan` on it will override the grace period wait so that it will begin to run the next time the watchdog wakes up.
+Note that if a pool is in the `WAITING` state as a result of a pool status change from `UP` to `DOWN` or vice versa, calling `pool scan` on it will override the grace period wait so that it will begin to run the next time the watchdog wakes up.
 
     NOTE:  One can override the grace period for a waiting scan by calling 'pool scan'.
 
