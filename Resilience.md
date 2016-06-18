@@ -535,7 +535,7 @@ Shortly thereafter, we can see it is doing some work:
     [fndcatemp2] (Resilience@resilienceDomain) admin > pool ls rw-dmsdca24-2
     rw-dmsdca24-2	(completed: 491 / ? : ?%) – (updated: Thu Jun 16 17:17:19 CDT 2016)(scanned: Thu Jun 16 17:14:33 CDT 2016)(prev ENABLED)(curr ENABLED)(RUNNING) 
 
-Because this is a demo pool, there aren't many files, so the scan completes nearly simultaneously with the actual copying, so there is not enough of a time lag to see a "% complete" reported.  
+Because this is a demo pool, there aren't many files, so the scan completes nearly simultaneously with the actual copying; hence there is not enough of a time lag to see a "% complete" reported.  
 
 Upon termination, this pool is no longer resilient; as such, there should not be any operation recorded for it in the pool operation table any more; thus only the other two "rw-" pools still appear:
 
