@@ -640,7 +640,7 @@ Note that the exclusion of a pool inside `Resilience` will survive a restart of 
 
 ***
     BEST PRACTICE:  Disable resilience on the potential source and target pools 
-                    by setting them to `EXCLUDED` before doing a rebalance 
+                    by setting them to EXCLUDED before doing a rebalance 
                     or migration.
 ***
 
