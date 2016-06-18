@@ -720,7 +720,7 @@ None of these actions triggers an immediate response from `Resilience`, though t
 
 If this is a new group, the appropriate tag must be set on any target directories for the files that belong to it.
 
-Removing a unit also will not trigger an immediate response from Resilience, though once again the unit will be unregistered internally.
+Removing a unit also will not trigger an immediate response from `Resilience`, though once again the unit will be unregistered internally.
 
 #### Modify a resilient storage unit
 
