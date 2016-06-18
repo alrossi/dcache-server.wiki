@@ -331,7 +331,7 @@ You can also use '`$`' as an argument to list the count:
     [fndcatemp2] (Resilience@resilienceDomain) admin > file ls $ -state=WAITING
     0 matching pnfsids
 
-Appending a'@' to the dollar sign will display the counts broken down by source pool:
+Appending a '`@`' to the dollar sign will display the counts broken down by source pool:
 
     [fndcatemp2] (Resilience@resilienceDomain) admin > file ls $@ -state=RUNNING
     152 matching pnfsids.
