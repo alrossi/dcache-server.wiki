@@ -571,9 +571,9 @@ The storage class/unit for this file (resilient-4.dcache-devel-test@enstore) hap
 
 The removal of a pool from the `psu` using `psu remove pool <name>` will also remove the pool from the pool info listing in `Resilience`; however, if the pool keeps connecting (i.e., it has not been stopped), its entry will continue to appear in the `PoolMonitor`, and thus also in the internal `resilience` table.
 
-    WARNING:  do **NOT** remove the pool from the psu using `psu remove pool <name>` 
+    WARNING:  do NOT remove the pool from the psu using 'psu remove pool <name>' 
               until the scan of the pool has completed. Otherwise, its reference 
-              will no longer be visible to `resilience`,  and the scan will partially 
+              will no longer be visible to resilience,  and the scan will partially 
               or completely fail.
 
 One could also disable the pool, let resilience handle it as a `DOWN` pool, and then when the scan completes, remove it from the pool group.  The removal in this case should not trigger an additional scan, since the pool is DOWN and has already been processed. Thus this sequence would also work:
