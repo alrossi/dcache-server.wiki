@@ -569,7 +569,7 @@ The storage class/unit for this file (resilient-4.dcache-devel-test@enstore) hap
     BEST PRACTICE:  Do not add a non-empty pool to a new resilient pool group without 
                     first migrating or, alternatively, deleting its files.
 
-> The removal of a pool from the `psu` using `psu remove pool <name>` will also remove the pool from the pool info listing in `Resilience`; however, if the pool keeps connecting (i.e., it has not been stopped), its entry will continue to appear in the `PoolMonitor`, and thus also in the internal `resilience` table.
+The removal of a pool from the `psu` using `psu remove pool <name>` will also remove the pool from the pool info listing in `Resilience`; however, if the pool keeps connecting (i.e., it has not been stopped), its entry will continue to appear in the `PoolMonitor`, and thus also in the internal `resilience` table.
 
     WARNING:  do **NOT** remove the pool from the psu using `psu remove pool <name>` 
               until the scan of the pool has completed. Otherwise, its reference 
