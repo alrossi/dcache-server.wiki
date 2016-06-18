@@ -639,8 +639,9 @@ but this of course would stop the processing of other resilient groups not invol
 Note that the exclusion of a pool inside `Resilience` will survive a restart of the service because excluded pools are written out to a file (`excluded-pools`; see above) which is read back in on initialization. 
 
 ***
-    BEST PRACTICE:  Disable resilience on the pertinent pools by setting them to 
-                    `EXCLUDED` before doing a rebalance or migration.
+    BEST PRACTICE:  Disable resilience on the potential source and target pools 
+                    by setting them to `EXCLUDED` before doing a rebalance 
+                    or migration.
 ***
 
 When rebalancing or migration is completed, be sure to set the pools back to active resilience control:
