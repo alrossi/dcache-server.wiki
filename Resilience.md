@@ -576,7 +576,7 @@ The removal of a pool from the `psu` using `psu remove pool <name>` will also re
               will no longer be visible to resilience,  and the scan will partially 
               or completely fail.
 
-One could also disable the pool, let resilience handle it as a `DOWN` pool, and then when the scan completes, remove it from the pool group.  The removal in this case should not trigger an additional scan, since the pool is DOWN and has already been processed. Thus this sequence would also work:
+One could also disable the pool, let resilience handle it as a `DOWN` pool, and then when the scan completes, remove it from the pool group.  The removal in this case should not trigger an additional scan, since the pool is `DOWN` and has already been processed. Thus this sequence would also work:
 
     [fndcatemp2] (Resilience@resilienceDomain) admin > \s rw-dmsdca24-2 pool disable -strict
     ...
