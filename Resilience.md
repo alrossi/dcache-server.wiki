@@ -757,4 +757,4 @@ Another potentially useful diagnostic procedure is to pause the handling of new 
     ...
     enable
 
-Without the `-strict` flag, disable stops the message handling, passing off the incoming messages to a file cache; when re-enabled, the messages are read back in.  This may help to determine if, for instance, pool scanning is making any progress by itself.
+Without the `-strict` flag, `disable` stops the message handling, passing off the incoming messages to a file cache; when re-enabled, the messages are read back in.  This may help to determine if, for instance, pool scanning is making any progress by itself.
