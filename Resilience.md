@@ -19,7 +19,7 @@ Since there continues to be a need to provide for file replication inside of dCa
 #### Principal Features
 
 1. There is no database to maintain.
-2. A single resilience instance handles multiple sets of resilience constraints.
+2. A single `Resilience` instance handles multiple sets of resilience constraints.
 3. No special pool configuration (other than including a pool in a resilient pool group) is needed.
    1. pools do not require `lfs=precious` to work.
    2. replicas are required to be `ONLINE`, not `precious`, and are not prohibited from being written to pools which are also backed by a tertiary storage system.
@@ -85,7 +85,7 @@ The service can be run out of the box.  All that is required is to include it in
 
 #### Memory requirements
 
-While it is possible to run resilience in the same domain as other services, memory requirements for resilience handling are fairly substantial, particularly for large installations.
+While it is possible to run `resilience` in the same domain as other services, memory requirements for resilience handling are fairly substantial, particularly for large installations.
 
 ***
      BEST PRACTICE: We recommend at least 8GB of JMV heap be allocated; 16GB is preferable.
@@ -384,7 +384,7 @@ Only a few properties can be reset using the ctrl commands shown above.  Please 
 
 ### Some typical scenarios [I]:  what happens when ...?
 
-#### Resilience is initialized (service start)
+#### `Resilience` is initialized (service start)
 
 Should the `resilience` service go offline, nothing special occurs when it is restarted.  That is, it will simply go through the full re-initialization procedures.
 
@@ -409,7 +409,7 @@ Initialization steps are reported at the logging `INFO` level, and can be observ
 
 ##### What exactly does `UNINITIALIZED` mean for a pool?
 
-In addition to the usual pool status types (`ENABLED`, `READ_ONLY`, `DOWN`), `UNINITIALIZED` serves to indicate incomplete information on that pool from the `PoolMonitor`.  The transition from `UNINITIALIZED` to another state occurs when the resilience service comes on line, whether simultaneously with pool initialization or not.  
+In addition to the usual pool status types (`ENABLED`, `READ_ONLY`, `DOWN`), `UNINITIALIZED` serves to indicate incomplete information on that pool from the `PoolMonitor`.  The transition from `UNINITIALIZED` to another state occurs when the `resilience` service comes on line, whether simultaneously with pool initialization or not.  
 
 > The probability of pools going down at initialization is low, but it is possible that `Resilience` could go down and then restart to find a number of pools down.  In this case, the `DOWN` pools will be handled as usual (see below).  On the other hand, it is preferable not to treat the transition to `READ_ONLY`/`ENABLED` as a "restart" when coming out of `UNINITIALIZED`, since the majority of pools will most of the time initialize to a viable readable status, and handling this transition would unnecessarily provoke an immediate system-wide scan.
 
@@ -573,10 +573,10 @@ The removal of a pool from the `psu` using `psu remove pool <name>` will also re
 
     WARNING:  do NOT remove the pool from the psu using 'psu remove pool <name>' 
               until the scan of the pool has completed. Otherwise, its reference 
-              will no longer be visible to resilience,  and the scan will partially 
+              will no longer be visible to Resilience, and the scan will partially 
               or completely fail.
 
-One could also disable the pool, let resilience handle it as a `DOWN` pool, and then when the scan completes, remove it from the pool group.  The removal in this case should not trigger an additional scan, since the pool is `DOWN` and has already been processed. Thus this sequence would also work:
+One could also disable the pool, let `Resilience` handle it as a `DOWN` pool, and then when the scan completes, remove it from the pool group.  The removal in this case should not trigger an additional scan, since the pool is `DOWN` and has already been processed. Thus this sequence would also work:
 
     [fndcatemp2] (Resilience@resilienceDomain) admin > \s rw-dmsdca24-2 pool disable -strict
     ...
@@ -613,14 +613,14 @@ This feature has been held over in the new `resilience` service.
 
 ##### When **NOT** to use `pool exclude`
 
-The `pool exclude` command interferes with the normal operation of `resilience`; use in the wrong circumstances may easily lead to inconsistent state.
+The `pool exclude` command interferes with the normal operation of `Resilience`; use in the wrong circumstances may easily lead to inconsistent state.
 
     WARNING:  Only use 'pool exclude' for temporary situations where the intention
               is eventually to restore the excluded location(s) to resilience management; 
               or when the locations on those pools are actually being migrated or 
               deleted from the namespace.
 
-If, for instance, one set a pool to `EXCLUDED`, then removed the pool from a resilient group, the pool would disappear from the pool operation list (`pool ls`), but its replicas would still be counted by resilience.  One would then have to repair the situation manually, either by adding the pool back into the resilient group and then removing it correctly, or by manually deleting or migrating the files.
+If, for instance, one set a pool to `EXCLUDED`, then removed the pool from a resilient group, the pool would disappear from the pool operation list (`pool ls`), but its replicas would still be counted by `Resilience`.  One would then have to repair the situation manually, either by adding the pool back into the resilient group and then removing it correctly, or by manually deleting or migrating the files.
 
 `pool exclude` is useful for doing manual migrations on resilient pool groups, but caution should be taken when applying it.
 
