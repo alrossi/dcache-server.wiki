@@ -24,7 +24,7 @@ Since there continues to be a need to provide for file replication inside of dCa
    1. pools do not require `lfs=precious` to work.
    2. replicas are required to be `ONLINE`, not `precious`, and are not prohibited from being written to pools which are also backed by a tertiary storage system.
 
-These three features fundamentally distinguish the new `Resilience` service from the old `Replica Manager`.  
+These three features fundamentally distinguish the new `resilience` service from the old `replica manager`.  
 
 The new service continues to exercise the same vigilance over file location accessibility as before:
 
