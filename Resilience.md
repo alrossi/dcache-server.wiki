@@ -24,7 +24,7 @@ Since there continues to be a need to provide for file replication inside of dCa
    1. pools do not require `lfs=precious` to work.
    2. replicas are required to be `ONLINE`, not `precious`, and are not prohibited from being written to pools which are also backed by a tertiary storage system.
 
-These three features fundamentally distinguish the new `resilience` service from the old `replica manager`.  
+These three features fundamentally distinguish the new `resilience` service from the old Replica Manager.  
 
 The new service continues to exercise the same vigilance over file location accessibility as before:
 
@@ -51,7 +51,7 @@ The following features are either extensions or refinements of old ones:
 5. Copies resulting in non-fatal failures can be retried (this is configurable).
 6. A rich set of admin commands for monitoring and diagnostics, as well as for manually adjusting replicas or initiating pool scans, is provided.
 
-The first point is treated in more detail below; (1.ii) is a generalization of the `Replica Manager`'s global property for disallowing multiple copies of a file on the same host.  With regard to (2), changes in the composition of pool groups or to the constraints expressed for a storage unit will trigger a re-scan of the pools involved in the change (unless those pools are marked `EXCLUDED`).  If changes to (1.ii) are made, this may also trigger a redistribution of files in the storage unit.  Retrying of failed copies is best-effort, and is repeated during periodic pool scanning should the original retry also fail.
+The first point is treated in more detail below; (1.ii) is a generalization of the Replica Manager's global property for disallowing multiple copies of a file on the same host.  With regard to (2), changes in the composition of pool groups or to the constraints expressed for a storage unit will trigger a re-scan of the pools involved in the change (unless those pools are marked `EXCLUDED`).  If changes to (1.ii) are made, this may also trigger a redistribution of files in the storage unit.  Retrying of failed copies is best-effort, and is repeated during periodic pool scanning should the original retry also fail.
 
 #### Some remarks on implementation
 
@@ -604,7 +604,7 @@ During normal operation, the `resilience` service should be expected to handle g
 
 Nevertheless, temporary exclusion of one or more pools from being handled by the `resilience` service may be desirable in a few situations.
 
-The old `Replica Manager` provided for marking pools `OFFLINE` (a state distinct from `DOWN` or `disabled`).  Such pools were exempted from pool state change handling, but their files continued to "count" as valid replicas.
+The old Replica Manager provided for marking pools `OFFLINE` (a state distinct from `DOWN` or `disabled`).  Such pools were exempted from pool state change handling, but their files continued to "count" as valid replicas.
 
 This feature has been held over in the new `resilience` service.
 
