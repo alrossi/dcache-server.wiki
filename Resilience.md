@@ -556,7 +556,7 @@ Now, just to spot check that everything is right with the world, let's examine t
      [fndcatemp2] (Resilience@resilienceDomain) admin > \sn storageinfoof 00008F22B12729CE458596DE47E00411D68C
      size=1;new=false;stored=false;sClass=resilient-4.dcache-devel-test;cClass=-;hsm=enstore;accessLatency=ONLINE;retentionPolicy=REPLICA;path=<Unknown>;group=resilient-4;family=dcache-devel-test;bfid=<Unknown>;volume=<unknown>;location=<unknown>;
 
-The storage class/unit for this file (resilient-4.dcache-devel-test@enstore) happens to require three copies; there are indeed three, plus the no-longer valid location which we just removed from resilience handling.
+The storage class/unit for this file (`resilient-4.dcache-devel-test@enstore`) happens to require three copies; there are indeed three, plus the no-longer valid location which we just removed from resilience handling.
 
     WARNING:  removing a pool from a resilient pool group will not automatically 
               delete the files it contains from either the pool or the namespace.
