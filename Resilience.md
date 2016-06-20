@@ -30,13 +30,13 @@ The new service continues to exercise the same vigilance over file location acce
 
 #### Retained Features
 
-1.  New files are handled by intercepting cache location messages relayed by `PnfsManager`.
+1.  New files are handled by intercepting cache location messages relayed by PnfsManager.
 2.  Pool status changes trigger either the creation of missing copies or the removal of redundant ones.
 3.  The pools in the resilient groups are periodically scanned in order to assure replica consistency and to retry copying of any files which may not have been replicated previously.
 4.  In-flight or queued file operations are recoverable if the service itself goes offline and is then restarted.
 5.  Pools can be temporarily excluded from resilience counts and handling (see further below on this feature).
 
-(2) now takes place by comparing the new state of the `PoolMonitor`, pushed to the `resilience` service by the `PoolManager` every 30 seconds, with the previous one.
+(2) now takes place by comparing the new state of the PoolMonitor, pushed to the `resilience` service by the PoolManager every 30 seconds, with the previous one.
 
 The following features are either extensions or refinements of old ones: 
 
@@ -57,7 +57,7 @@ The first point is treated in more detail below; (1.ii) is a generalization of t
 
 As before, Resilience is a self-contained dCache cell or service which may be run in the same domain as other services, or by itself in a separate domain.  It can also be disabled and re-enabled via an admin command without stopping and restarting the entire domain.
 
-The new service is more fully integrated with other dCache services.  As noted above, it now has access to the entire `PoolManager` state through periodic updates from that service.  It also accesses the namespace (`Chimera`) database directly for information on file locations.  For `p2p` copying, it makes use of the full-featured support furnished by the migration module which runs on the pools.  Running Resilience does not, however, affect the performance of other services such as PnfsManager and PoolManager, whose efficiency is crucial to the normal functioning of a dCache installation.
+The new service is more fully integrated with other dCache services.  As noted above, it now has access to the entire PoolManager state through periodic updates from that service.  It also accesses the namespace (`Chimera`) database directly for information on file locations.  For `p2p` copying, it makes use of the full-featured support furnished by the migration module which runs on the pools.  Running Resilience does not, however, affect the performance of other services such as PnfsManager and PoolManager, whose efficiency is crucial to the normal functioning of a dCache installation.
 
 In re-implementing this service, scalability has been a foremost concern, particularly since it now keeps all state in memory.  The service has been repeatedly stress tested on an installation of approximately 100 pools, with the number of files on each reaching more than 1 million, and ingest rates exceeding 600HZ.  With the increase in number of operations, performance has not been observed to degrade due to internal factors, though it is susceptible, as would be expected, to such things as the size of the namespace, load on the pools and network latency.
 
@@ -409,7 +409,7 @@ PoolMonitor state is initially pulled from PoolManager, and thereafter refreshed
 
 ##### What exactly does `UNINITIALIZED` mean for a pool?
 
-In addition to the usual pool status types (`ENABLED`, `READ_ONLY`, `DOWN`), `UNINITIALIZED` serves to indicate incomplete information on that pool from the `PoolMonitor`.  The transition from `UNINITIALIZED` to another state occurs when the `resilience` service comes on line, whether simultaneously with pool initialization or not.  
+In addition to the usual pool status types (`ENABLED`, `READ_ONLY`, `DOWN`), `UNINITIALIZED` serves to indicate incomplete information on that pool from the PoolMonitor.  The transition from `UNINITIALIZED` to another state occurs when the `resilience` service comes on line, whether simultaneously with pool initialization or not.  
 
 > The probability of pools going down at initialization is low, but it is possible that Resilience could go down and then restart to find a number of pools down.  In this case, the `DOWN` pools will be handled as usual (see below).  On the other hand, it is preferable not to treat the transition to `READ_ONLY`/`ENABLED` as a "restart" when coming out of `UNINITIALIZED`, since the majority of pools will most of the time initialize to a viable readable status, and handling this transition would unnecessarily provoke an immediate system-wide scan.
 
@@ -456,7 +456,7 @@ During the normal operation of a resilient installation of dCache, changes to th
 
 #### Add a pool to a resilient group
 
-Let us assume that we have some new disk space available on node `dmsdca24`, and that we want to use it to host some pools.  Of course, the first steps are to prepare the appropriate partitions for the pools and to create the pool area (directory) with the necessary setup file for dCache (see "Creating and configuring pools" in the [Configuring dCache](https://www.dcache.org/manuals/Book-2.16/Book-fhs.shtml#in-install-configure) section of the dCache Book).  Once we have done that, and have also added the pool stanza to the layout file (_ibid_), we can proceed to add the pool to the `psu` (`PoolSelectionUnit`):
+Let us assume that we have some new disk space available on node `dmsdca24`, and that we want to use it to host some pools.  Of course, the first steps are to prepare the appropriate partitions for the pools and to create the pool area (directory) with the necessary setup file for dCache (see "Creating and configuring pools" in the [Configuring dCache](https://www.dcache.org/manuals/Book-2.16/Book-fhs.shtml#in-install-configure) section of the dCache Book).  Once we have done that, and have also added the pool stanza to the layout file (_ibid_), we can proceed to add the pool to the `psu` (PoolSelectionUnit):
 
     [fndcatemp2] (PoolManager@dCacheDomain) admin > \c PoolManager
     psu create pool rw-dmsdca24-1 -disabled
