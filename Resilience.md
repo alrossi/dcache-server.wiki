@@ -92,7 +92,7 @@ While it is possible to run `resilience` in the same domain as other services, m
                     Be sure to allow enough memory for the entire domain.
 *** 
 
-Whenever feasible, it is recommended to give Resilience its own domain. 
+Whenever feasible, it is recommended to give `resilience` its own domain. 
 
 #### Some definitions
 
