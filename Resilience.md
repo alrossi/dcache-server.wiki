@@ -14,12 +14,12 @@ Finally, there is a certain brittleness both in the way the manager views replic
 
 ### Resilience: A complete redesign
 
-Since there continues to be a need to provide for file replication inside of dCache, and to situate it within a broader quality-of-service framework, it was deemed desirable to re-evaluate how replication should be defined and managed. These considerations led to the decision to re-implement this service from scratch.  In order to distinguish it from the older service, we call it simply "`Resilience`".
+Since there continues to be a need to provide for file replication inside of dCache, and to situate it within a broader quality-of-service framework, it was deemed desirable to re-evaluate how replication should be defined and managed. These considerations led to the decision to re-implement this service from scratch.  In order to distinguish it from the older service, we call it simply "Resilience".
 
 #### Principal Features
 
 1. There is no database to maintain.
-2. A single `Resilience` instance handles multiple sets of resilience constraints.
+2. A single Resilience instance handles multiple sets of resilience constraints.
 3. No special pool configuration (other than including a pool in a resilient pool group) is needed.
    1. pools do not require `lfs=precious` to work.
    2. replicas are required to be `ONLINE`, not `precious`, and are not prohibited from being written to pools which are also backed by a tertiary storage system.
@@ -55,9 +55,9 @@ The first point is treated in more detail below; (1.ii) is a generalization of t
 
 #### Some remarks on implementation
 
-As before, `Resilience` is a self-contained dCache cell or service which may be run in the same domain as other services, or by itself in a separate domain.  It can also be disabled and re-enabled via an admin command without stopping and restarting the entire domain.
+As before, Resilience is a self-contained dCache cell or service which may be run in the same domain as other services, or by itself in a separate domain.  It can also be disabled and re-enabled via an admin command without stopping and restarting the entire domain.
 
-The new service is more fully integrated with other dCache services.  As noted above, it now has access to the entire `PoolManager` state through periodic updates from that service.  It also accesses the namespace (`Chimera`) database directly for information on file locations.  For `p2p` copying, it makes use of the full-featured support furnished by the migration module which runs on the pools.  Running `Resilience` does not, however, affect the performance of other services such as `PnfsManager` and `PoolManager`, whose efficiency is crucial to the normal functioning of a dCache installation.
+The new service is more fully integrated with other dCache services.  As noted above, it now has access to the entire `PoolManager` state through periodic updates from that service.  It also accesses the namespace (`Chimera`) database directly for information on file locations.  For `p2p` copying, it makes use of the full-featured support furnished by the migration module which runs on the pools.  Running Resilience does not, however, affect the performance of other services such as PnfsManager and PoolManager, whose efficiency is crucial to the normal functioning of a dCache installation.
 
 In re-implementing this service, scalability has been a foremost concern, particularly since it now keeps all state in memory.  The service has been repeatedly stress tested on an installation of approximately 100 pools, with the number of files on each reaching more than 1 million, and ingest rates exceeding 600HZ.  With the increase in number of operations, performance has not been observed to degrade due to internal factors, though it is susceptible, as would be expected, to such things as the size of the namespace, load on the pools and network latency.
 
@@ -78,7 +78,7 @@ Since state is maintained in memory, we have implemented periodic check-pointing
 
 The service can be run out of the box.  All that is required is to include it in some domain.
 
-`Resilience` communicates directly with `Chimera`, so `chimera.db.host` should be set explicitly if `Resilience` is not running on the same host as the database.
+Resilience communicates directly with `Chimera`, so `chimera.db.host` should be set explicitly if Resilience is not running on the same host as the database.
 
     [someDomain/resilience]
     chimera.db.host=<host-where-chimera-runs>
@@ -92,7 +92,7 @@ While it is possible to run `resilience` in the same domain as other services, m
                     Be sure to allow enough memory for the entire domain.
 *** 
 
-Whenever feasible, it is recommended to give `Resilience` its own domain. 
+Whenever feasible, it is recommended to give Resilience its own domain. 
 
 #### Some definitions
 
@@ -196,7 +196,7 @@ When a file is originally written to a pool, `ONLINE` actually translates into "
 * by a manual p2p copy via an admin command (**why would you want to do that?**)
 * by replication across links
 
-Pool-to-pool copying, especially of temporary replicas (such as during hot replication), does not _necessarily_ reproduce the source's sticky flags. `Resilience` guards against leaving such files without a sticky bit, because otherwise the counting procedure it utilizes to maintain the correct number of replicas for a file would be rendered less efficient.
+Pool-to-pool copying, especially of temporary replicas (such as during hot replication), does not _necessarily_ reproduce the source's sticky flags. Resilience guards against leaving such files without a sticky bit, because otherwise the counting procedure it utilizes to maintain the correct number of replicas for a file would be rendered less efficient.
 
 ***
     BEST PRACTICE:  Hot replication should be turned off on resilient pools.   
@@ -225,7 +225,7 @@ When a new snapshot is taken, the old is first renamed to `pnfs-operation-map-ol
 
 #### pnfs-backlogged-messages
 
-It is possible to enable and disable message handling inside `Resilience`.  There is also a short delay at startup which may also accumulate a backlog.  Any messages which happen to arrive during this period are written out to this file, which is then read back in and deleted during initialization.  The lifetime of the file, in the latter case, is therefore rather brief, so you will usually not see one in the directory unless you purposely disable message handling.
+It is possible to enable and disable message handling inside Resilience.  There is also a short delay at startup which may also accumulate a backlog.  Any messages which happen to arrive during this period are written out to this file, which is then read back in and deleted during initialization.  The lifetime of the file, in the latter case, is therefore rather brief, so you will usually not see one in the directory unless you purposely disable message handling.
 
 #### pnfs-operation-statistics and pnfs-operation-statistics-task-{datetime}
 
@@ -258,7 +258,7 @@ These commands will not be discussed in detail here.  We instead present a brief
 
 #### Available actions
 
-1. `enable`, `disable [strict]`: Enable and disable `Resilience` message handling; enable and disable all of `Resilience` without having to stop the domain. 
+1. `enable`, `disable [strict]`: Enable and disable Resilience message handling; enable and disable all of Resilience without having to stop the domain. 
 1. `inaccessible`: Print to a file the pnfsids for a pool which currently have no readable locations.
 1. `file check`: Run a job to adjust replicas for a given file (i.e., make required copies or remove unnecessary ones). 
 1. `file ctrl`, `pool ctrl`: Reset properties controlling internal behavior (such as sweep intervals, grace periods, etc.). 
@@ -380,11 +380,11 @@ Finally, the two `ctrl` commands can be used to verify or reset basic configurat
 
 ### Tuning
 
-Only a few properties can be reset using the ctrl commands shown above.  Please consult the documentation in the `resilience.properties` defaults for a fuller explanation of the tuning issues which pertain to resilience.  If adjustments to the preset values are made, remember to ensure that enough database connections remain available to service both `Chimera` operations and `Resilience` operations, and that these be properly matched to the number of threads responsible for the various operations, in order to avoid contention (see again, the explanation in the default properties file).
+Only a few properties can be reset using the ctrl commands shown above.  Please consult the documentation in the `resilience.properties` defaults for a fuller explanation of the tuning issues which pertain to resilience.  If adjustments to the preset values are made, remember to ensure that enough database connections remain available to service both `Chimera` operations and Resilience operations, and that these be properly matched to the number of threads responsible for the various operations, in order to avoid contention (see again, the explanation in the default properties file).
 
 ### Some typical scenarios [I]:  what happens when ...?
 
-#### `Resilience` is initialized (service start)
+#### Resilience is initialized (service start)
 
 Should the `resilience` service go offline, nothing special occurs when it is restarted.  That is, it will simply go through the full re-initialization procedures.
 
@@ -405,20 +405,20 @@ Initialization steps are reported at the logging `INFO` level, and can be observ
     11:50:50 AM [pool-9-thread-1] [] Admin access enabled; reloading checkpoint file.
     11:50:50 AM [pool-9-thread-1] [] Checkpoint file finished reloading.
 
-`PoolMonitor` state is initially pulled from `PoolManager`, and thereafter refreshed every 30 seconds by a push from `PoolManager` to its "subscribers" (of which `Resilience` is one). Once the initial monitor state is received, pool information is parsed and loaded into a local data structure (accessed via the `pool info` command).  The pool operations table is then built (accessed via the `pool ls` command).  The `excluded-pools` file is also reloaded at this point.
+PoolMonitor state is initially pulled from PoolManager, and thereafter refreshed every 30 seconds by a push from PoolManager to its "subscribers" (of which Resilience is one). Once the initial monitor state is received, pool information is parsed and loaded into a local data structure (accessed via the `pool info` command).  The pool operations table is then built (accessed via the `pool ls` command).  The `excluded-pools` file is also reloaded at this point.
 
 ##### What exactly does `UNINITIALIZED` mean for a pool?
 
 In addition to the usual pool status types (`ENABLED`, `READ_ONLY`, `DOWN`), `UNINITIALIZED` serves to indicate incomplete information on that pool from the `PoolMonitor`.  The transition from `UNINITIALIZED` to another state occurs when the `resilience` service comes on line, whether simultaneously with pool initialization or not.  
 
-> The probability of pools going down at initialization is low, but it is possible that `Resilience` could go down and then restart to find a number of pools down.  In this case, the `DOWN` pools will be handled as usual (see below).  On the other hand, it is preferable not to treat the transition to `READ_ONLY`/`ENABLED` as a "restart" when coming out of `UNINITIALIZED`, since the majority of pools will most of the time initialize to a viable readable status, and handling this transition would unnecessarily provoke an immediate system-wide scan.
+> The probability of pools going down at initialization is low, but it is possible that Resilience could go down and then restart to find a number of pools down.  In this case, the `DOWN` pools will be handled as usual (see below).  On the other hand, it is preferable not to treat the transition to `READ_ONLY`/`ENABLED` as a "restart" when coming out of `UNINITIALIZED`, since the majority of pools will most of the time initialize to a viable readable status, and handling this transition would unnecessarily provoke an immediate system-wide scan.
 
 During this phase of initialization, message handling is still inactive; hence any incoming messages are temporarily cached.  When the pool info and operation tables have been populated, the backlogged messages are handled.  At the same time, message handling is also activated.  Up until this point, issuing any admin commands requiring access to `resilience` service state will result in a message that the system is initializing:
 
     [fndcatemp2] (Resilience@resilienceDomain) admin > diag
     Resilience is not yet initialized; use 'show pinboard' to see progress, or 'enable' to re-initialize if previously disabled.
 
-After this point, admin commands become viable and the pool information is periodically refreshed (every 30 seconds, in response to the `PoolMonitor` message).  Changes in pool state or pool group and storage unit composition are recorded and appropriate action, if necessary, is taken.  
+After this point, admin commands become viable and the pool information is periodically refreshed (every 30 seconds, in response to the PoolMonitor message).  Changes in pool state or pool group and storage unit composition are recorded and appropriate action, if necessary, is taken.  
 
 The final step in initialization is to reload any operations from the checkpoint file.  
 
@@ -426,7 +426,7 @@ The final step in initialization is to reload any operations from the checkpoint
 
 #### A pool goes down or is reported as dead
 
-`Resilience` considers pools viable until they become unreadable.  If a pool is read-only, its files will still be counted as accessible replicas, and will be used as potential sources for copying (naturally, the pool is excluded as target for new copies).  Once a pool becomes entirely disabled, `Resilience` will mark it as `DOWN` and queue it for an eventual scan.  The scan will be activated as soon as the expiration of the grace period for that pool has been detected by the pool "watchdog" (which wakes up every three minutes by default).
+Resilience considers pools viable until they become unreadable.  If a pool is read-only, its files will still be counted as accessible replicas, and will be used as potential sources for copying (naturally, the pool is excluded as target for new copies).  Once a pool becomes entirely disabled, Resilience will mark it as `DOWN` and queue it for an eventual scan.  The scan will be activated as soon as the expiration of the grace period for that pool has been detected by the pool "watchdog" (which wakes up every three minutes by default).
 
 Once a scan is completed on a dead pool, no more scans will be done on it until its state changes.
 
@@ -434,11 +434,11 @@ Under most circumstances, no intervention should be required.  This is part of t
 
 #### A pool is re-enabled or brought back on line
 
-This is just the counterpart to the previous scenario.  When a pool is brought back on line, `Resilience` queues it for eventual scanning, once again activated as soon as the expiration of the grace period is detected.  Note that the grace periods for pool down and pool restart are independent properties.
+This is just the counterpart to the previous scenario.  When a pool is brought back on line, Resilience queues it for eventual scanning, once again activated as soon as the expiration of the grace period is detected.  Note that the grace periods for pool down and pool restart are independent properties.
 
 If a scan on the pool is currently running when the pool comes back up, it will be immediately canceled and a new scan rescheduled.
 
-Note that `Resilience` always does the same thing on a scan, whether triggered by a change from `UP` to `DOWN` or vice versa:  it checks the countable replicas of a file, compares them to the required number, and takes the appropriate action (either copy or remove).
+Note that Resilience always does the same thing on a scan, whether triggered by a change from `UP` to `DOWN` or vice versa:  it checks the countable replicas of a file, compares them to the required number, and takes the appropriate action (either copy or remove).
 
 #### Several pools go off line simultaneously
 
@@ -490,7 +490,7 @@ Let us now say that we want to make this a resilient pool by adding it to a resi
        dmsdca22-8.1  (enabled=true;active=7;rdOnly=false;links=0;pgroups=1;hsm=[enstore];mode=enabled)
        rw-dmsdca24-1  (enabled=false;active=5;rdOnly=false;links=0;pgroups=1;hsm=[];mode=enabled)
 
-After the next monitor refresh, `Resilience` should show this pool as well:
+After the next monitor refresh, Resilience should show this pool as well:
 
     [fndcatemp2] (Resilience@resilienceDomain) admin > pool info rw-dmsdca24-1
     key		84
@@ -509,7 +509,7 @@ When the pool is added, a scan is scheduled for it, provided it is in an initial
 
 When a pool is removed from a resilient group, the pool needs to be scanned, because the `ONLINE` files it contains constitute replicas, and as such, the respective counts for each will be diminished by 1. 
 
-Here we walk through several steps to show `Resilience` put through its paces.
+Here we walk through several steps to show Resilience put through its paces.
 
 First, let us remove a pool from a resilient pool group.
 
@@ -569,14 +569,14 @@ The storage class/unit for this file (resilient-4.dcache-devel-test@enstore) hap
     BEST PRACTICE:  Do not add a non-empty pool to a new resilient pool group without 
                     first migrating or, alternatively, deleting its files.
 
-The removal of a pool from the `psu` using `psu remove pool <name>` will also remove the pool from the pool info listing in `Resilience`; however, if the pool keeps connecting (i.e., it has not been stopped), its entry will continue to appear in the `PoolMonitor`, and thus also in the internal `resilience` table.
+The removal of a pool from the `psu` using `psu remove pool <name>` will also remove the pool from the pool info listing in Resilience; however, if the pool keeps connecting (i.e., it has not been stopped), its entry will continue to appear in the PoolMonitor, and thus also in the internal resilience table.
 
     WARNING:  do NOT remove the pool from the psu using 'psu remove pool <name>' 
               until the scan of the pool has completed. Otherwise, its reference 
               will no longer be visible to Resilience, and the scan will partially 
               or completely fail.
 
-One could also disable the pool, let `Resilience` handle it as a `DOWN` pool, and then when the scan completes, remove it from the pool group.  The removal in this case should not trigger an additional scan, since the pool is `DOWN` and has already been processed. Thus this sequence would also work:
+One could also disable the pool, let Resilience handle it as a `DOWN` pool, and then when the scan completes, remove it from the pool group.  The removal in this case should not trigger an additional scan, since the pool is `DOWN` and has already been processed. Thus this sequence would also work:
 
     [fndcatemp2] (Resilience@resilienceDomain) admin > \s rw-dmsdca24-2 pool disable -strict
     ...
@@ -613,14 +613,14 @@ This feature has been held over in the new `resilience` service.
 
 ##### When **NOT** to use `pool exclude`
 
-The `pool exclude` command interferes with the normal operation of `Resilience`; use in the wrong circumstances may easily lead to inconsistent state.
+The `pool exclude` command interferes with the normal operation of Resilience; use in the wrong circumstances may easily lead to inconsistent state.
 
     WARNING:  Only use 'pool exclude' for temporary situations where the intention
               is eventually to restore the excluded location(s) to resilience management; 
               or when the locations on those pools are actually being migrated or 
               deleted from the namespace.
 
-If, for instance, one set a pool to `EXCLUDED`, then removed the pool from a resilient group, the pool would disappear from the pool operation list (`pool ls`), but its replicas would still be counted by `Resilience`.  One would then have to repair the situation manually, either by adding the pool back into the resilient group and then removing it correctly, or by manually deleting or migrating the files.
+If, for instance, one set a pool to `EXCLUDED`, then removed the pool from a resilient group, the pool would disappear from the pool operation list (`pool ls`), but its replicas would still be counted by Resilience.  One would then have to repair the situation manually, either by adding the pool back into the resilient group and then removing it correctly, or by manually deleting or migrating the files.
 
 `pool exclude` is useful for doing manual migrations on resilient pool groups, but caution should be taken when applying it.
 
@@ -636,7 +636,7 @@ but this of course would stop the processing of other resilient groups not invol
     \s Resilience pool exclude <exp2>
     ...
 
-Note that the exclusion of a pool inside `Resilience` will survive a restart of the service because excluded pools are written out to a file (`excluded-pools`; see above) which is read back in on initialization. 
+Note that the exclusion of a pool inside Resilience will survive a restart of the service because excluded pools are written out to a file (`excluded-pools`; see above) which is read back in on initialization. 
 
 ***
     BEST PRACTICE:  Disable resilience on the potential source and target pools 
@@ -696,7 +696,7 @@ Adding a resilient storage unit from scratch would involve creating the unit and
     \sp psu set storage unit -required=4 resilient-5.dcache-devel-test@enstore
     \sp psu addto ugroup resilient resilient-5.dcache-devel-test@enstore
 
-None of these actions triggers an immediate response from `Resilience`, though the unit does show up as registered:
+None of these actions triggers an immediate response from Resilience, though the unit does show up as registered:
 
     [fndcatemp2] (Resilience@resilienceDomain) admin > pool group info -showUnits res-group
     Name         : res-group
@@ -720,7 +720,7 @@ None of these actions triggers an immediate response from `Resilience`, though t
 
 If this is a new group, the appropriate tag must be set on any target directories for the files that belong to it.
 
-Removing a unit also will not trigger an immediate response from `Resilience`, though once again the unit will be unregistered internally.
+Removing a unit also will not trigger an immediate response from Resilience, though once again the unit will be unregistered internally.
 
 #### Modify a resilient storage unit
 
@@ -728,7 +728,7 @@ There are two possible modifications to a resilient storage unit.  One would be 
 
 ###Troubleshooting file operations
 
-Intervention to rectify resilience handling should hopefully be needed infrequently; yet it is not impossible for copy or remove jobs not to run to completion (for instance, due to lost network connections from which `Resilience` could not recover).
+Intervention to rectify resilience handling should hopefully be needed infrequently; yet it is not impossible for copy or remove jobs not to run to completion (for instance, due to lost network connections from which Resilience could not recover).
 
 There are several palliatives available short of restarting the `resilience` domain in these cases.
 
@@ -749,7 +749,7 @@ Should none of the file operations be making progress, or if there are `WAITING`
 
 but the bug may present itself again.  
 
-The above `ctrl` command is nevertheless useful for attempting recovery without stopping all of `Resilience`;   one can similarly start and stop the pool operation consumer using `pool ctrl`.  The `resilience` service as a whole can also be stopped and restarted (should you be running other services in the same domain) using `disable -strict` and `enable`.
+The above `ctrl` command is nevertheless useful for attempting recovery without stopping all of Resilience;   one can similarly start and stop the pool operation consumer using `pool ctrl`.  The `resilience` service as a whole can also be stopped and restarted (should you be running other services in the same domain) using `disable -strict` and `enable`.
 
 Another potentially useful diagnostic procedure is to pause the handling of new or deleted file locations:
 
