@@ -6,7 +6,7 @@ With version 2.16, dCache introduces a new service for creating and managing mul
 
 From early on in its development, dCache has sought to provide for file durability and availability in the absence of a tertiary storage system.  The Replica Manager, or `replica` service, was created for this purpose.  It used pool-to-pool (`p2p`) copying to guarantee that the number of locations, or "replicas", for new files met at least a default minimum (2).  It would maintain this minimum by creating additional copies should one or more pools containing that file become unreadable, and by eliminating redundant replicas when the old locations once again became accessible.  The manager relied on a special pool group in order to distinguish pools under its control from the rest of the dCache installation; thanks to this partitioning, dCache could be run in what was referred to as "hybrid" mode, with replication coexisting alongside back-end storage and retrieval.
 
-While improvements and fixes have been applied to the Replica Manager, there has been no significant modification since 2007.  In particular, this service utilizes a rather heavyweight set of database tables; with the subsequent adoption of `Chimera`, much of the data stored by the Replica Manager now ends up duplicating what is stored in the namespace.  Moreover, the Replica Manager's tables are populated by querying the pool repositories, which is not as reliable a source of information.
+While improvements and fixes have been applied to the Replica Manager, there has been no significant modification since 2007.  In particular, this service utilizes a rather heavyweight set of database tables; with the subsequent adoption of Chimera, much of the data stored by the Replica Manager now ends up duplicating what is stored in the namespace.  Moreover, the Replica Manager's tables are populated by querying the pool repositories, which is not as reliable a source of information.
 
 The manager handled only `precious` files (only these are considered "countable" replicas); to prevent such files from becoming `cached`, it further required the setting `lfs=precious` on all pools in the "resilient" pool group under its control.  This pool setting, however, has now been superseded by the `RetentionPolicy` and `AccessLatency` concepts. It is thus a legacy option and replication should not be based on it; furthermore, defining replication in terms of pool configuration is intrinsically incorrect to begin with.
 
@@ -57,7 +57,7 @@ The first point is treated in more detail below; (1.ii) is a generalization of t
 
 As before, Resilience is a self-contained dCache cell or service which may be run in the same domain as other services, or by itself in a separate domain.  It can also be disabled and re-enabled via an admin command without stopping and restarting the entire domain.
 
-The new service is more fully integrated with other dCache services.  As noted above, it now has access to the entire PoolManager state through periodic updates from that service.  It also accesses the namespace (`Chimera`) database directly for information on file locations.  For `p2p` copying, it makes use of the full-featured support furnished by the migration module which runs on the pools.  Running Resilience does not, however, affect the performance of other services such as PnfsManager and PoolManager, whose efficiency is crucial to the normal functioning of a dCache installation.
+The new service is more fully integrated with other dCache services.  As noted above, it now has access to the entire PoolManager state through periodic updates from that service.  It also accesses the namespace (Chimera) database directly for information on file locations.  For `p2p` copying, it makes use of the full-featured support furnished by the migration module which runs on the pools.  Running Resilience does not, however, affect the performance of other services such as PnfsManager and PoolManager, whose efficiency is crucial to the normal functioning of a dCache installation.
 
 In re-implementing this service, scalability has been a foremost concern, particularly since it now keeps all state in memory.  The service has been repeatedly stress tested on an installation of approximately 100 pools, with the number of files on each reaching more than 1 million, and ingest rates exceeding 600HZ.  With the increase in number of operations, performance has not been observed to degrade due to internal factors, though it is susceptible, as would be expected, to such things as the size of the namespace, load on the pools and network latency.
 
@@ -78,7 +78,7 @@ Since state is maintained in memory, we have implemented periodic check-pointing
 
 The service can be run out of the box.  All that is required is to include it in some domain.
 
-Resilience communicates directly with `Chimera`, so `chimera.db.host` should be set explicitly if Resilience is not running on the same host as the database.
+Resilience communicates directly with Chimera, so `chimera.db.host` should be set explicitly if Resilience is not running on the same host as the database.
 
     [someDomain/resilience]
     chimera.db.host=<host-where-chimera-runs>
@@ -380,7 +380,7 @@ Finally, the two `ctrl` commands can be used to verify or reset basic configurat
 
 ### Tuning
 
-Only a few properties can be reset using the ctrl commands shown above.  Please consult the documentation in the `resilience.properties` defaults for a fuller explanation of the tuning issues which pertain to resilience.  If adjustments to the preset values are made, remember to ensure that enough database connections remain available to service both `Chimera` operations and Resilience operations, and that these be properly matched to the number of threads responsible for the various operations, in order to avoid contention (see again, the explanation in the default properties file).
+Only a few properties can be reset using the ctrl commands shown above.  Please consult the documentation in the `resilience.properties` defaults for a fuller explanation of the tuning issues which pertain to resilience.  If adjustments to the preset values are made, remember to ensure that enough database connections remain available to service both Chimera operations and Resilience operations, and that these be properly matched to the number of threads responsible for the various operations, in order to avoid contention (see again, the explanation in the default properties file).
 
 ### Some typical scenarios [I]:  what happens when ...?
 
@@ -448,7 +448,7 @@ Scans can take some time to complete, depending on how big the pool is.  If ther
 
 ##### Why don't I see a value for the 'total' on the admin `pool ls` output for a `RUNNING` pool operation?
 
-When a pool is scanned, a query is run against `Chimera` to collect all the `pnfsids` associated with `ONLINE` files on the given pool.  The scanning processes the results from the query via a cursor, so each file is checked and queued for treatment if necessary, in order.  This looping through the results can very easily take longer than it does for some of the operations it has created to be run and to complete.  But the total number of files to process is only known at the end of this loop.  So it is possible to see a value for the number of files processed so far before seeing the total.  Obviously, only when the total exists can the % value be computed.
+When a pool is scanned, a query is run against Chimera to collect all the `pnfsids` associated with `ONLINE` files on the given pool.  The scanning processes the results from the query via a cursor, so each file is checked and queued for treatment if necessary, in order.  This looping through the results can very easily take longer than it does for some of the operations it has created to be run and to complete.  But the total number of files to process is only known at the end of this loop.  So it is possible to see a value for the number of files processed so far before seeing the total.  Obviously, only when the total exists can the % value be computed.
 
 ### Some typical scenarios [II]:  how do I ...?
 
