@@ -191,7 +191,7 @@ Because `resilience` checks whether the `AccessLatency` attribute is `ONLINE`, t
 
 On pools belonging to a resilient group, any copies which are simply `cached` (without a permanent sticky bit set by the system) are assumed to be from files whose `AccessLatency` is `NEARLINE` (residing on the pool as a consequence of pool sharing).  On the other hand, the `resilience` service checks that every `ONLINE` file written to a resilient pool has a sticky bit owned by the system, adding one if it doesn't already exist.
 
-When a file is originally written to a pool, `ONLINE` actually translates into "--------X--" in the pool repository, i.e., ... + (system-owned) `sticky`.  How, then, could a cached copy of an `ONLINE` file appear on a pool without this sticky bit set in the first place?  
+When a file is originally written to a pool, `ONLINE` actually translates into "`--------X--`" in the pool repository, i.e., ... + (system-owned) `sticky`.  How, then, could a cached copy of an `ONLINE` file appear on a pool without this sticky bit set in the first place?  
 
 * by a manual p2p copy via an admin command (**why would you want to do that?**)
 * by replication across links
