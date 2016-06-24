@@ -492,12 +492,12 @@ Let us now say that we want to make this a resilient pool by adding it to a resi
 After the next monitor refresh, Resilience should show this pool as well:
 
     [fndcatemp2] (Resilience@resilienceDomain) admin > pool info rw-dmsdca24-1
-    key		        84
-    name		        rw-dmsdca24-1
-    tags		        {hostname=dmsdca24.fnal.gov,rack=24-1}
-    mode		        enabled
-    status		ENABLED
-    last update	        Thu Jun 16 09:24:21 CDT 2016
+    key           84
+    name	          rw-dmsdca24-1
+    tags          {hostname=dmsdca24.fnal.gov,rack=24-1}
+    mode	          enabled
+    status        ENABLED
+    last update   Thu Jun 16 09:24:21 CDT 2016
 
     [fndcatemp2] (Resilience@resilienceDomain) admin > pool ls rw-dmsdca24-1
     rw-dmsdca24-1	(completed: 0 / 0 : ?%) – (updated: Thu Jun 16 09:25:42 CDT 2016)(scanned: Thu Jun 16 09:25:42 CDT 2016)(prev ENABLED)(curr ENABLED)(IDLE) 
