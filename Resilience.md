@@ -258,7 +258,7 @@ These commands will not be discussed in detail here.  We instead present a brief
 #### Available actions
 
 1. `enable`, `disable [strict]`: Enable and disable Resilience message handling; enable and disable all of Resilience without having to stop the domain. 
-1. `inaccessible`: Print to a file the pnfsids for a pool which currently have no readable locations.
+1. `inaccessible`: Print to a file the `pnfsids` for a pool which currently have no readable locations.
 1. `file check`: Run a job to adjust replicas for a given file (i.e., make required copies or remove unnecessary ones). 
 1. `file ctrl`, `pool ctrl`: Reset properties controlling internal behavior (such as sweep intervals, grace periods, etc.). 
 1. `file ls`: List the current file operations, filtered by attributes or state; or just output the count for the given filter. 
