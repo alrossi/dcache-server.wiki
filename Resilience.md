@@ -412,7 +412,7 @@ In addition to the usual pool status types (`ENABLED`, `READ_ONLY`, `DOWN`), `UN
 
 > The probability of pools going down at initialization is low, but it is possible that Resilience could go down and then restart to find a number of pools down.  In this case, the `DOWN` pools will be handled as usual (see below).  On the other hand, it is preferable not to treat the transition to `READ_ONLY`/`ENABLED` as a "restart" when coming out of `UNINITIALIZED`, since the majority of pools will most of the time initialize to a viable readable status, and handling this transition would unnecessarily provoke an immediate system-wide scan.
 
-During this phase of initialization, message handling is still inactive; hence any incoming messages are temporarily cached.  When the pool info and operation tables have been populated, the backlogged messages are handled.  At the same time, message handling is also activated.  Up until this point, issuing any admin commands requiring access to resilience service state will result in a message that the system is initializing:
+During this phase of initialization, message handling is still inactive; hence any incoming messages are temporarily cached.  When the pool info and operation tables have been populated, the backlogged messages are handled.  At the same time, message handling is also activated.  Up until this point, issuing any admin commands requiring access to Resilience state will result in a message that the system is initializing:
 
     [fndcatemp2] (Resilience@resilienceDomain) admin > diag
     Resilience is not yet initialized; use 'show pinboard' to see progress, or 'enable' to re-initialize if previously disabled.
