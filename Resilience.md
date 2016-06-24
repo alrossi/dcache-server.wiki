@@ -560,7 +560,7 @@ The storage class/unit for this file (`resilient-4.dcache-devel-test@enstore`) h
     WARNING:  removing a pool from a resilient pool group will not automatically 
               delete the files it contains from either the pool or the namespace.
 
-    WARNING:  if a pool is moved from one resilient pool group to another, the new 
+    WARNING:  if a pool is moved from one resilient pool group to another, the 
               replica counts for its files will be seen in the context of the new 
               group; this probably will lead to the creation of new copies on the 
               pools of the new group, since the other locations no longer count. 
@@ -583,6 +583,14 @@ One could also disable the pool, let Resilience handle it as a `DOWN` pool, and 
     ...
     [fndcatemp2] (PoolManager@dCacheDomain) admin > psu removefrom pgroup res-group rw-dmsdca24-2
 
+    NOTE:  As long a one replica of a file continues to reside in a pool group, 
+           action will be taken by Resilience (if possible) to maintain the proper
+           number of replicas for that file inside the pool group (a single but
+           currently unreadable copy will raise an alarm, however).  Once all pools
+           containing replicas of a given file have been removed from the pool
+           group, however, Resilience becomes agnostic concerning the number of 
+           copies of that file (it becomes "invisible" to resilience).
+           
 #### Add or remove a resilient group
 
 There is nothing special about adding or removing a resilient group.  Doing so will register the group in resilience as well:
