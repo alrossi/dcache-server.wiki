@@ -493,7 +493,7 @@ After the next monitor refresh, Resilience should show this pool as well:
 
     [fndcatemp2] (Resilience@resilienceDomain) admin > pool info rw-dmsdca24-1
     key           84
-    name	          rw-dmsdca24-1
+    name          rw-dmsdca24-1
     tags          {hostname=dmsdca24.fnal.gov,rack=24-1}
     mode          enabled
     status        ENABLED
