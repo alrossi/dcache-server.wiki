@@ -245,7 +245,7 @@ _Parent_ refers to a pool which is being scanned; new files have no parent. For 
 
 #### excluded-pools
 
-When the command `pool exclude <pools>` is used, the pool operation record is marked as `EXCLUDED`.  This can be observed when the `pool ls` command is issued.  Pools so marked are recorded to this file after each pool monitor state update (every 30 seconds).  If there are none, the file is deleted should it exist.  This file is read in, again if it exists, at startup, so that previously excluded pools will continued to be treated as such.
+When the command `pool exclude <pools>` is used, the pool operation record is marked as `EXCLUDED`.  This can be observed when the `pool ls` command is issued.  Pools so marked are recorded to this file after each pool monitor state update (every 30 seconds).  This file is read in, again if it exists, at startup, so that previously excluded pools will continue to be treated as such.
 
 For pool exclusion, see the section below under typical scenarios.
 
