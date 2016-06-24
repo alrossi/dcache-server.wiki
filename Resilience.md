@@ -595,9 +595,9 @@ There is nothing special about adding or removing a resilient group.  Doing so w
     Name         : r-test-group
     Key          : 12
 
-even though at this point it is empty.  Once pools are added to this group, the behavior will be as indicated above.  To remove the group, remove all the pools first, let their scans complete, and then remove the group. 
+even though at this point it is empty.  Once pools are added to this group, the behavior will be as indicated above.  To remove the group, remove all the pools first, let their scans complete, and then remove the group.  (See below for how to override the grace periods for pool status changes in order to force the scan to run.) 
 
-> **As mentioned above (see the warning under **Defining a resilient group**), it is not possible to use the admin shell to demote a resilient pool group to non-resilient status.**
+> **As mentioned above (see the warning under "Defining a resilient group"), it is not possible to use the admin shell to demote a resilient pool group to non-resilient status.**
 
 #### Exclude a pool from resilience handling
 
