@@ -133,8 +133,7 @@ A pool may belong to **only one** resilient group, though it can belong to any n
               indefinitely "pinned" or sticky, and thus not susceptible to garbage 
               collection.
 
-              All resilient storage units should also be unlinked from the pool group,
-              or the configuration reload will fail.
+              All resilient storage units should also be unlinked from the pool group.
 ***
     BEST PRACTICE:  Drain pools in a resilient pool group, and unlink resilient storage
                     units from it, before removing the group's resilience flag.
