@@ -495,7 +495,7 @@ After the next monitor refresh, Resilience should show this pool as well:
     key           84
     name	          rw-dmsdca24-1
     tags          {hostname=dmsdca24.fnal.gov,rack=24-1}
-    mode	          enabled
+    mode          enabled
     status        ENABLED
     last update   Thu Jun 16 09:24:21 CDT 2016
 
