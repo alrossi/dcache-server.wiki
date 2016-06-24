@@ -410,7 +410,7 @@ PoolMonitor state is initially pulled from PoolManager, and thereafter refreshed
 
 In addition to the usual pool status types (`ENABLED`, `READ_ONLY`, `DOWN`), `UNINITIALIZED` serves to indicate incomplete information on that pool from the PoolMonitor.  The transition from `UNINITIALIZED` to another state occurs when the resilience service comes on line, whether simultaneously with pool initialization or not.  
 
-> The probability of pools going down at initialization is low, but it is possible that Resilience could go down and then restart to find a number of pools down.  In this case, the `DOWN` pools will be handled as usual (see below).  On the other hand, it is preferable not to treat the transition to `READ_ONLY`/`ENABLED` as a "restart" when coming out of `UNINITIALIZED`, since the majority of pools will most of the time initialize to a viable readable status, and handling this transition would unnecessarily provoke an immediate system-wide scan.
+> **The probability of pools going down at initialization is low, but it is possible that Resilience could go down and then restart to find a number of pools down.  In this case, the `DOWN` pools will be handled as usual (see below).  On the other hand, it is preferable not to treat the transition to `READ_ONLY`/`ENABLED` as a "restart" when coming out of `UNINITIALIZED`, since the majority of pools will most of the time initialize to a viable readable status, and handling this transition would unnecessarily provoke an immediate system-wide scan.**
 
 During this phase of initialization, message handling is still inactive; hence any incoming messages are temporarily cached.  When the pool info and operation tables have been populated, the backlogged messages are handled.  At the same time, message handling is also activated.  Up until this point, issuing any admin commands requiring access to Resilience state will result in a message that the system is initializing:
 
@@ -421,7 +421,7 @@ After this point, admin commands become viable and the pool information is perio
 
 The final step in initialization is to reload any operations from the checkpoint file.  
 
-> This can be a lengthy procedure if the file is large, but should pose no particular issues, since the system treats the reloaded operations as just another set of cache location updates and handles them accordingly.  
+> **This can be a lengthy procedure if the file is large, but should pose no particular issues, since the system treats the reloaded operations as just another set of cache location updates and handles them accordingly.**  
 
 #### A pool goes down or is reported as dead
 
@@ -583,13 +583,7 @@ One could also disable the pool, let Resilience handle it as a `DOWN` pool, and 
     ...
     [fndcatemp2] (PoolManager@dCacheDomain) admin > psu removefrom pgroup res-group rw-dmsdca24-2
 
-    NOTE:  As long a one replica of a file continues to reside in a pool group, 
-           action will be taken by Resilience (if possible) to maintain the proper
-           number of replicas for that file inside the pool group (a single but
-           currently unreadable copy will raise an alarm, however).  Once all pools
-           containing replicas of a given file have been removed from the pool
-           group, however, Resilience becomes agnostic concerning the number of 
-           copies of that file (it becomes "invisible" to resilience).
+> **As long as at least one replica of a file continues to reside in a pool group, action will be taken by Resilience (if possible) to maintain the proper number of replicas for that file inside the pool group (a single but currently unreadable copy will raise an alarm, however).  Once all pools containing replicas of a given file have been removed from the pool group, however, Resilience becomes agnostic concerning the number of copies of that file (it becomes "invisible" to resilience).**
            
 #### Add or remove a resilient group
 
@@ -603,7 +597,7 @@ There is nothing special about adding or removing a resilient group.  Doing so w
 
 even though at this point it is empty.  Once pools are added to this group, the behavior will be as indicated above.  To remove the group, remove all the pools first, let their scans complete, and then remove the group. 
 
-> As mentioned above (see the warning under **Defining a resilient group**), it is not possible to use the admin shell to demote a resilient pool group to non-resilient status.
+> **As mentioned above (see the warning under **Defining a resilient group**), it is not possible to use the admin shell to demote a resilient pool group to non-resilient status.**
 
 #### Exclude a pool from resilience handling
 
@@ -747,7 +741,7 @@ If no progress is being made, one can cancel these operations (and allow them to
 
     file cancel -lastUpdateBefore=2016/06/17-12:00:00 -state=RUNNING
 
-> Note that with file cancellation, if the operation count is more than 1 (meaning it is scheduled to make or remove more than once), the operation will attempt the next pass.  To force immediate cancellation of the entire operation for such cases, add `-forceRemoval` to the command.
+> **Note that with file cancellation, if the operation count is more than 1 (meaning it is scheduled to make or remove more than once), the operation will attempt the next pass.  To force immediate cancellation of the entire operation for such cases, add `-forceRemoval` to the command.**
 
 Should none of the file operations be making progress, or if there are `WAITING` operations but nothing on the `RUNNING` queue, this is symptomatic of a bug, and should be reported to the dCache team.  One could try to restart the consumer in this case:
 
