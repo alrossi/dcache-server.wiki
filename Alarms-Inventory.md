@@ -503,6 +503,8 @@
         }
     }
 
+> WARN instead of ERROR.
+
 ###    BROKEN_FILE
 
 **`org.dcache.pool.repository.v5.WriteHandleImpl.java`**, 402
