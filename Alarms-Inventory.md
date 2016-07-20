@@ -911,3 +911,18 @@
     }
 
 ###    RESILIENCE_SYNC_FAILURE
+
+**`org.dcache.resilience.handlers.PoolInfoChangeHandler.java`**, 312
+
+    /** Called under synchronization **/
+    private void checkLastRefresh() {
+        if (System.currentTimeMillis() - lastRefresh
+                        > refreshTimeoutUnit.toMillis(refreshTimeout)) {
+            String initError = String.format(SYNC_ALARM, new Date(lastRefresh),
+                            refreshTimeout, refreshTimeoutUnit);
+            LOGGER.error(AlarmMarkerFactory.getMarker(
+                            PredefinedAlarm.RESILIENCE_SYNC_FAILURE,
+                            "resilience", String.valueOf(lastRefresh)),
+                         initError);
+        }
+    }
