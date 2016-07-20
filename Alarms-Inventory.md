@@ -144,7 +144,7 @@
                 } catch (InterruptedIOException e) {
                     throw e;
                 } catch (ExecutionException | IOException e) {
-                    _log.error(AlarmMarkerFactory.getMarker(PredefinedAlarm.LOCATION_MANAGER_FAILURE,
+                    _log.warn(AlarmMarkerFactory.getMarker(PredefinedAlarm.LOCATION_MANAGER_FAILURE,
                                                            name,
                                                            _domain,
                                                            e.getMessage()),
@@ -161,6 +161,8 @@
             Thread.currentThread().interrupt();
         }
     }
+
+> Note that this is currently sent at the WARN level, so it is never going to be picked up.
 
 ###    DB_CONNECTION_FAILURE
 
