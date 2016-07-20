@@ -869,4 +869,45 @@
     }
 
 ###    FAILED_REPLICATION
+
+**`org.dcache.resilience.handlers.FileTaskCompletionHandler.java`**, 123
+
+    public void taskAborted(PnfsId pnfsId,
+                            Set<String> triedSources,
+                            int retried,
+                            int maxRetries,
+                            Exception e) {
+        if (retried >= maxRetries) {
+            e = new Exception(String.format("Maximum number of attempts "
+                                            + "(%s) has been reached",
+                                maxRetries), e);
+        }
+
+        LOGGER.trace(AlarmMarkerFactory.getMarker(
+                                        PredefinedAlarm.FAILED_REPLICATION,
+                                        pnfsId.toString()),
+                        ABORT_REPLICATION_LOG_MESSAGE, pnfsId,
+                        triedSources, new ExceptionMessage(e));
+    }
+
+**`org.dcache.resilience.data.PoolOperationMap.java`**, 862
+
+    private void reset(String pool, PoolOperation operation) {
+        operation.lastUpdate = System.currentTimeMillis();
+        operation.group = null;
+        operation.unit = null;
+        operation.psuAction = PoolOperation.SelectionAction.NONE;
+        operation.forceScan = false;
+        operation.resetChildren();
+        if (poolInfoMap.isResilientPool(pool)) {
+            idle.put(pool, operation);
+        } else if (operation.state == State.FAILED) {
+            LOGGER.error(AlarmMarkerFactory.getMarker(
+                            PredefinedAlarm.FAILED_REPLICATION, pool),
+                            "{} was removed from resilient group but final scan "
+                                            + "failed: {}.", pool,
+                            new ExceptionMessage(operation.exception));
+        }
+    }
+
 ###    RESILIENCE_SYNC_FAILURE
