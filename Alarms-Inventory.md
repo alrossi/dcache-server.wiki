@@ -895,6 +895,8 @@
                         triedSources, new ExceptionMessage(e));
     }
 
+> TRACE!! this obviously was incorrectly set back. Change to ERROR.
+
 **`org.dcache.resilience.data.PoolOperationMap.java`**, 862
 
     private void reset(String pool, PoolOperation operation) {
