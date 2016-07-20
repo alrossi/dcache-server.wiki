@@ -888,14 +888,13 @@
                                 maxRetries), e);
         }
 
-        LOGGER.trace(AlarmMarkerFactory.getMarker(
+        LOGGER.error(AlarmMarkerFactory.getMarker(
                                         PredefinedAlarm.FAILED_REPLICATION,
                                         pnfsId.toString()),
                         ABORT_REPLICATION_LOG_MESSAGE, pnfsId,
                         triedSources, new ExceptionMessage(e));
     }
 
-> TRACE!! this obviously was incorrectly set back. Change to ERROR.
 
 **`org.dcache.resilience.data.PoolOperationMap.java`**, 862
 
