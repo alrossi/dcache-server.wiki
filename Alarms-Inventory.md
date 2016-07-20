@@ -240,6 +240,27 @@
     }
 
 ###    POOL_DOWN
+
+**`diskCacheV111.poolManager.PoolManagerV5.java`**, 369
+
+    private void runWatchdogSequence(long deathDetectedTimer)
+    {
+        for (String name : _selectionUnit.getDefinedPools(false)) {
+            PoolSelectionUnit.SelectionPool pool = _selectionUnit.getPool(name);
+            if (pool != null) {
+                if (pool.getActive() > deathDetectedTimer
+                    && pool.setSerialId(0L)) {
+                    _requestContainer.poolStatusChanged(name, PoolStatusChangedMessage.DOWN);
+                    sendPoolStatusRelay(name, PoolStatusChangedMessage.DOWN,
+                                        null, 666, "DEAD");
+                    _log.error(AlarmMarkerFactory.getMarker(PredefinedAlarm.POOL_DOWN, name),
+                               "Pool {} declared as DOWN: no ping in "
+                               + deathDetectedTimer/1000 +" seconds.", name);
+                }
+            }
+        }
+    }
+
 ###    POOL_DISABLED
 ###    POOL_SIZE
 ###    POOL_FREE_SPACE
