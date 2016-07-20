@@ -720,7 +720,7 @@
 
 ###    CHECKSUM
 
-org.dcache.pool.classic.ChecksumScanner.java, 454
+**`org.dcache.pool.classic.ChecksumScanner.java`**, 454
 
         private void scanFiles(PnfsId[] repository)
                 throws InterruptedException, NoSuchAlgorithmException, IOException
