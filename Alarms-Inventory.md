@@ -166,7 +166,7 @@
 
 **`org.dcache.db.AlarmEnabledDataSource.java`**, 153, 174
 
-@Override
+    @Override
     public Connection getConnection() throws SQLException {
         try {
             return delegate().getConnection();
