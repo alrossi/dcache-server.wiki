@@ -526,6 +526,221 @@
     }
 
 ###    BROKEN_FILE
+
+**`org.dcache.pool.repository.v5.WriteHandleImpl.java`**, 402
+
+    /**
+     * Fails the operation. Called by close without a successful
+     * commit. The file is either removed or marked bad, depending on
+     * its state.
+     */
+    private synchronized void fail()
+    {
+        long length = _entry.getReplicaSize();
+        try {
+            adjustReservation(length);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        /* Files from tape or from another pool are deleted in case of
+         * errors.
+         */
+        if (_initialState == ReplicaState.FROM_POOL ||
+            _initialState == ReplicaState.FROM_STORE) {
+            _targetState = ReplicaState.REMOVED;
+        }
+
+        /* Unless replica is to be removed, register cache location and
+         * other attributes.
+         */
+        if (_targetState != ReplicaState.REMOVED) {
+            try {
+                /* We register cache location separately in the failure flow, because
+                 * updating other attributes (such as checksums) may itself trigger
+                 * failures in PNFS, and at the very least our cache location should
+                 * be registered.
+                 */
+                _pnfs.addCacheLocation(_entry.getPnfsId(), _repository.getPoolName());
+                registerFileAttributesInNameSpace();
+            } catch (CacheException e) {
+                if (e.getRc() == CacheException.FILE_NOT_FOUND) {
+                    _targetState = ReplicaState.REMOVED;
+                } else {
+                    _log.warn("Failed to register {} after failed replica creation: {}",
+                            _fileAttributes, e.getMessage());
+                }
+            }
+        }
+
+        if (_targetState == ReplicaState.REMOVED) {
+            try {
+                _entry.update(r -> r.setState(ReplicaState.REMOVED));
+            } catch (CacheException e) {
+                _log.warn("Failed to remove replica: {}", e.getMessage());
+            }
+        } else {
+            PnfsId id = _entry.getPnfsId();
+            _log.warn(AlarmMarkerFactory.getMarker(PredefinedAlarm.BROKEN_FILE,
+                                                   id.toString(),
+                                                   _repository.getPoolName()),
+                      "Marking pool entry {} on {} as BROKEN",
+                      _entry.getPnfsId(),
+                      _repository.getPoolName());
+            try {
+                _entry.update(r -> r.setState(ReplicaState.BROKEN));
+            } catch (CacheException e) {
+                _log.warn("Failed to mark replica as broken: {}", e.getMessage());
+            }
+        }
+    }
+
+**`org.dcache.pool.repository.ConsistentReplicaStore.java`**, 169, 177, 218, 257, 175
+
+    /**
+     * Retrieves a CacheRepositoryEntry from the wrapped meta data
+     * store. If the entry is missing or fails consistency checks, the
+     * entry is reconstructed with information from PNFS.
+     */
+    @Override
+    public ReplicaRecord get(PnfsId id)
+        throws IllegalArgumentException, CacheException, InterruptedException
+    {
+        ReplicaRecord entry = _replicaStore.get(id);
+        if (entry != null && isBroken(entry)) {
+            _log.warn(String.format(RECOVERING_MSG, id));
+
+            try {
+                /* It is safe to remove FROM_STORE files: We have a
+                 * copy on HSM anyway. Files in REMOVED or DESTROYED
+                 * were about to be deleted, so we can finish the
+                 * job.
+                 */
+                switch (entry.getState()) {
+                case FROM_STORE:
+                case REMOVED:
+                case DESTROYED:
+                    _replicaStore.remove(id);
+                    _pnfsHandler.clearCacheLocation(id);
+                    _log.info(String.format(PARTIAL_FROM_TAPE_MSG, id));
+                    return null;
+                }
+
+                entry = rebuildEntry(entry);
+            } catch (IOException e) {
+                throw new DiskErrorCacheException("I/O error in healer: " + e.getMessage());
+            } catch (CacheException e) {
+                switch (e.getRc()) {
+                case CacheException.FILE_NOT_FOUND:
+                    _replicaStore.remove(id);
+                    _log.warn(String.format(FILE_NOT_FOUND_MSG, id));
+                    return null;
+
+                case CacheException.TIMEOUT:
+                    throw e;
+
+                default:
+                    entry.update(r -> r.setState(ReplicaState.BROKEN));
+                    _log.error(AlarmMarkerFactory.getMarker(PredefinedAlarm.BROKEN_FILE,
+                                    id.toString(),
+                                    _poolName),
+                                    String.format(BAD_MSG, id, e.getMessage()));
+                    break;
+                }
+            } catch (NoSuchAlgorithmException e) {
+                entry.update(r -> r.setState(ReplicaState.BROKEN));
+                _log.error(AlarmMarkerFactory.getMarker(PredefinedAlarm.BROKEN_FILE,
+                                id.toString(),
+                                _poolName),
+                                String.format(BAD_MSG, id, e.getMessage()));
+            }
+        }
+
+        return entry;
+    }
+
+    private ReplicaRecord rebuildEntry(ReplicaRecord entry)
+            throws CacheException, InterruptedException, IOException, NoSuchAlgorithmException
+    {
+           PnfsId id = entry.getPnfsId();
+
+           ReplicaState state = entry.getState();
+
+           _log.warn(String.format(FETCHED_STORAGE_INFO_FOR_1$S_FROM_PNFS, id));
+           FileAttributes attributesInNameSpace = _pnfsHandler.getFileAttributes(id, REQUIRED_ATTRIBUTES);
+
+            /* If the intended file size is known, then compare it
+             * to the actual file size on disk. Fail in case of a
+             * mismatch. Notice we do this before the checksum check,
+             * as it is a lot cheaper than the checksum check and we
+             * may thus safe some time for incomplete files.
+             */
+            long length = entry.getReplicaSize();
+            if (attributesInNameSpace.isDefined(FileAttribute.SIZE) && attributesInNameSpace.getSize() != length) {
+                String message = String.format(BAD_SIZE_MSG,
+                                               id,
+                                               attributesInNameSpace.getSize(),
+                                               length);
+                _log.error(AlarmMarkerFactory.getMarker(PredefinedAlarm.BROKEN_FILE,
+                                                        id.toString(),
+                                                        _poolName),
+                                                        message);
+                throw new CacheException(message);
+            }
+
+            ...
+
+            /* If file size was not registered in the name space, we now replay the registration just as it would happen
+             * in WriteHandleImpl. This includes initializing access latency, retention policy, and checksums.
+             */
+            if (state == ReplicaState.FROM_CLIENT || state == ReplicaState.BROKEN || state == ReplicaState.NEW) {
+                if (attributesInNameSpace.isUndefined(ACCESS_LATENCY)) {
+                    /* Access latency must have been injected by space manager, so we hope we still
+                     * got it stored on the pool.
+                     */
+                    FileAttributes attributesOnPool = entry.getFileAttributes();
+                    if (attributesOnPool.isUndefined(ACCESS_LATENCY)) {
+                        String message = String.format(MISSING_ACCESS_LATENCY, id);
+                        _log.error(AlarmMarkerFactory.getMarker(PredefinedAlarm.BROKEN_FILE, id.toString(),
+                                        _poolName), message);
+                        throw new CacheException(message);
+                    }
+
+                    AccessLatency accessLatency = attributesOnPool.getAccessLatency();
+                    attributesToUpdate.setAccessLatency(accessLatency);
+                    attributesInNameSpace.setAccessLatency(accessLatency);
+                    _log.warn(String.format(UPDATE_ACCESS_LATENCY_MSG, id, accessLatency));
+                }
+
+                if (attributesInNameSpace.isUndefined(RETENTION_POLICY)) {
+                    /* Retention policy must have been injected by space manager, so we hope we still
+                     * got it stored on the pool.
+                     */
+                    FileAttributes attributesOnPool = entry.getFileAttributes();
+                    if (attributesOnPool.isUndefined(RETENTION_POLICY)) {
+                        String message = String.format(MISSING_RETENTION_POLICY, id);
+                        _log.error(AlarmMarkerFactory.getMarker(PredefinedAlarm.BROKEN_FILE, id.toString(),
+                                        _poolName), message);
+                        throw new CacheException(message);
+                    }
+
+                    RetentionPolicy retentionPolicy = attributesOnPool.getRetentionPolicy();
+                    attributesToUpdate.setRetentionPolicy(retentionPolicy);
+                    attributesInNameSpace.setRetentionPolicy(retentionPolicy);
+
+                    _log.warn(String.format(UPDATE_RETENTION_POLICY_MSG, id, retentionPolicy));
+                }
+
+                ...
+            }
+
+
+            ...
+
+            return entry;
+    }
+
+
 ###    CHECKSUM
 ###    INACCESSIBLE_FILE
 ###    FAILED_REPLICATION
