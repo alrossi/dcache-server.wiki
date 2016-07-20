@@ -572,6 +572,8 @@
         }
     }
 
+> This one is also sent as WARN.  Should be ERROR?
+
 **`org.dcache.pool.repository.ConsistentReplicaStore.java`**, 169, 177, 218, 257, 175
 
     /**
