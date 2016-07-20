@@ -437,24 +437,7 @@
                                 String.format("(%,d bytes)", _account.getTotal()));
                 }
 
-                if (free < account.getFree()) {
-                    long newSize =
-                            account.getTotal() - (account.getFree() - free);
-                    LOGGER.warn(AlarmMarkerFactory.getMarker(
-                                        PredefinedAlarm.POOL_FREE_SPACE, _repository.getPoolName()),
-                                "The file system containing the data files "
-                                        + "appears to have less free space {} than "
-                                        + "expected {}; reducing the pool size to {} "
-                                        + "to compensate. Notice that this does not leave "
-                                        + "any space for the meta data. If such data is "
-                                        + "stored on the same file system, then it is "
-                                        + "paramount that the pool size is reconfigured "
-                                        + "to leave enough space for the meta data.",
-                                String.format("(%,d bytes)", free),
-                                String.format("(%,d bytes)", _account.getFree()),
-                                String.format("%,d bytes", newSize));
-                    account.setTotal(newSize);
-                }
+                ...
             }
         }
     }
@@ -493,15 +476,7 @@
                     return;
                 }
 
-                if (total < account.getTotal()) {
-                    LOGGER.warn(AlarmMarkerFactory.getMarker(
-                                        PredefinedAlarm.POOL_SIZE, _repository.getPoolName()),
-                                "The file system containing the data files "
-                                        + "appears to be smaller {} than the configured "
-                                        + "pool size {}.",
-                                String.format("(%,d bytes)", total),
-                                String.format("(%,d bytes)", _account.getTotal()));
-                }
+                ...
 
                 if (free < account.getFree()) {
                     long newSize =
