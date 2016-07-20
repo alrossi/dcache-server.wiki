@@ -264,6 +264,136 @@
     }
 
 ###    POOL_DISABLED
+
+**`org.dcache.pool.classic.PoolV4.java`**, 460, 471, 531, 536, 904
+
+    @Override
+    public void afterStart()
+    {
+        disablePool(PoolV2Mode.DISABLED_STRICT, 1, "Awaiting initialization");
+        _pingThread.start();
+        new Thread() {
+            @Override
+            public void run() {
+                int mode;
+                try {
+                    _repository.init();
+                    disablePool(PoolV2Mode.DISABLED_RDONLY, 1, "Loading...");
+                    _repository.load();
+                    enablePool(PoolV2Mode.ENABLED);
+                    _flushingThread.start();
+                } catch (RuntimeException e) {
+                    _log.error(AlarmMarkerFactory.getMarker
+                                    (PredefinedAlarm.POOL_DISABLED, _poolName),
+                                     "Pool {} initialization failed, repository "
+                                     + "reported a problem."
+                                     + "Please report this to support@dcache.org.",
+                                     _poolName, e);
+                    _log.warn("Pool not enabled {}", _poolName);
+                    disablePool(PoolV2Mode.DISABLED_DEAD
+                                    | PoolV2Mode.DISABLED_STRICT,
+                                    666, "Init failed: " + e.getMessage());
+                } catch (Throwable e) {
+                    _log.error(AlarmMarkerFactory.getMarker
+                                    (PredefinedAlarm.POOL_DISABLED, _poolName),
+                                     "Pool {} initialization failed, repository "
+                                     + "reported a problem ({}).",
+                                     _poolName, e.getMessage());
+                    _log.warn("Pool not enabled {}", _poolName);
+                    disablePool(PoolV2Mode.DISABLED_DEAD
+                                    | PoolV2Mode.DISABLED_STRICT,
+                                    666, "Init failed: " + e.getMessage());
+                }
+
+                _log.info("Repository finished");
+            }
+        }.start();
+    }
+
+    /**
+     * Called by subsystems upon serious faults.
+     */
+    @Override
+    public void faultOccurred(FaultEvent event)
+    {
+        Throwable cause = event.getCause();
+        String poolState;
+        switch (event.getAction()) {
+        case READONLY:
+            poolState = "Pool read-only: ";
+            disablePool(PoolV2Mode.DISABLED_RDONLY,
+                            99, poolState + event.getMessage());
+            break;
+
+        case DISABLED:
+            poolState = "Pool disabled: ";
+            disablePool(PoolV2Mode.DISABLED_STRICT, 99, poolState + event.getMessage());
+            break;
+
+        default:
+            poolState = "Pool restart required: ";
+            disablePool(PoolV2Mode.DISABLED_STRICT
+                            | PoolV2Mode.DISABLED_DEAD,
+                            666, poolState + event.getMessage());
+            break;
+        }
+
+        String message = "Fault occurred in " + event.getSource() + ": "
+                        + event.getMessage() +". " + poolState;
+
+        if (cause != null) {
+            _log.error(AlarmMarkerFactory.getMarker(PredefinedAlarm.POOL_DISABLED,
+                            _poolName),
+                            message,
+                            cause);
+        } else {
+            _log.error(AlarmMarkerFactory.getMarker(PredefinedAlarm.POOL_DISABLED,
+                            _poolName),
+                            message);
+        }
+    }
+
+    private class ReplyToPoolFetch
+        extends DelayedReply
+        implements CompletionHandler<Void, PnfsId>
+    {
+
+        ...
+
+        @Override
+        public void failed(Throwable exc, PnfsId pnfsId)
+        {
+            if (exc instanceof CacheException) {
+                CacheException ce = (CacheException) exc;
+                int errorCode = ce.getRc();
+                switch (errorCode) {
+                case CacheException.FILE_IN_CACHE:
+                    _log.info("Pool already contains replica");
+                    _message.setSucceeded();
+                    break;
+                case CacheException.ERROR_IO_DISK:
+                case 41:
+                case 42:
+                case 43:
+                    disablePool(PoolV2Mode.DISABLED_STRICT, errorCode, ce.getMessage());
+                    _log.error(AlarmMarkerFactory.getMarker(PredefinedAlarm.POOL_DISABLED,
+                                                            _poolName),
+                                    "Error encountered during fetch of {}",
+                                    pnfsId,
+                                    ce.getMessage());
+                    _message.setFailed(errorCode, ce.getMessage());
+                    break;
+                default:
+                    _message.setFailed(errorCode, ce.getMessage());
+                    break;
+                }
+            } else {
+                _message.setFailed(1000, exc);
+            }
+            reply(_message);
+        }
+    }
+
 ###    POOL_SIZE
 ###    POOL_FREE_SPACE
 ###    BROKEN_FILE
