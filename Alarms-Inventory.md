@@ -111,6 +111,57 @@
     }
 
 ###    LOCATION_MANAGER_FAILURE
+
+**`dmg.cells.network.LocationManagerConnector.java`**, 115
+
+    @Override
+    public void run()
+    {
+        /* Thread for creating the tunnel. There is a grace period of
+         * 4 to 20 seconds between connection attempts. The thread is
+         * terminated by interrupting it.
+         */
+        Args args = getArgs();
+        String name = getCellName() + "*";
+        Random random = new Random();
+        try {
+            while (true) {
+                try {
+                    _retries++;
+
+                    LocationMgrTunnel tunnel = new LocationMgrTunnel(name, connect(), args);
+                    try {
+                        tunnel.start().get();
+                        _retries = 0;
+                        setStatus("Connected");
+                        getNucleus().join(tunnel.getCellName());
+                    } finally {
+                        try {
+                            getNucleus().kill(tunnel.getCellName());
+                        } catch (IllegalArgumentException ignored) {
+                        }
+                    }
+                } catch (InterruptedIOException e) {
+                    throw e;
+                } catch (ExecutionException | IOException e) {
+                    _log.error(AlarmMarkerFactory.getMarker(PredefinedAlarm.LOCATION_MANAGER_FAILURE,
+                                                           name,
+                                                           _domain,
+                                                           e.getMessage()),
+                              "Failed to connect to " + _domain + ": "
+                                                      + e.getMessage());
+                }
+
+                setStatus("Sleeping");
+                long sleep = random.nextInt(16000) + 4000;
+                _log.warn("Sleeping " + (sleep / 1000) + " seconds");
+                Thread.sleep(sleep);
+            }
+        } catch (InterruptedIOException | InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
 ###    DB_CONNECTION_FAILURE
 ###    HSM_SCRIPT_FAILURE
 ###    POOL_DOWN
