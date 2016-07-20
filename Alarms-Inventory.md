@@ -39,6 +39,8 @@
         _log.error("Uncaught exception in thread " + t.getName(), e);
     }
 
+> I am wondering if it would help if we put the log statement before kill() ...
+
 ###    DOMAIN_STARTUP_FAILURE
 
 **`org.dcache.boot.BootLoader.java`**, 159
