@@ -163,6 +163,40 @@
     }
 
 ###    DB_CONNECTION_FAILURE
+
+**`org.dcache.db.AlarmEnabledDataSource.java`**, 153, 174
+
+@Override
+    public Connection getConnection() throws SQLException {
+        try {
+            return delegate().getConnection();
+        } catch (SQLException sql) {
+            LOGGER.error(AlarmMarkerFactory.getMarker(PredefinedAlarm.DB_CONNECTION_FAILURE,
+                                                      url,
+                                                      connectorName,
+                                                      NetworkUtils.getCanonicalHostName()),
+                         "Could not get connection to database", sql);
+            throw sql;
+        }
+    }
+
+
+    @Override
+    public Connection getConnection(String username, String password)
+                    throws SQLException {
+
+        try {
+            return delegate().getConnection(username, password);
+        } catch (SQLException sql) {
+            LOGGER.error(AlarmMarkerFactory.getMarker(PredefinedAlarm.DB_CONNECTION_FAILURE,
+                                                      url,
+                                                      connectorName,
+                                                      NetworkUtils.getCanonicalHostName()),
+                         "Could not get connection to database", sql);
+            throw sql;
+        }
+    }
+
 ###    HSM_SCRIPT_FAILURE
 ###    POOL_DOWN
 ###    POOL_DISABLED
