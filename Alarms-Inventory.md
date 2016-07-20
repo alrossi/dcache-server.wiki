@@ -41,6 +41,8 @@ dmg.cells.nucleus.SystemCell.java, 351
 
 ###    DOMAIN_STARTUP_FAILURE
 
+org.dcache.boot.BootLoader.java, 159
+
     private static void handleFatalError(Object message, Args args) {
         String command = args.argv(0);
         if (CMD_START.equals(command)) {
