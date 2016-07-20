@@ -444,6 +444,7 @@
         }
     }
 
+> Another sent at WARN level, should be ERROR.
 
 ###    POOL_FREE_SPACE
 
