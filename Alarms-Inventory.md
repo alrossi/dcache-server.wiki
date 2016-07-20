@@ -39,10 +39,36 @@ dmg.cells.nucleus.SystemCell.java, 351
         _log.error("Uncaught exception in thread " + t.getName(), e);
     }
 
-
-
-
 ###    DOMAIN_STARTUP_FAILURE
+
+    private static void handleFatalError(Object message, Args args) {
+        String command = args.argv(0);
+        if (CMD_START.equals(command)) {
+            String logMessage;
+
+            if (message instanceof RuntimeException) {
+                logMessage = "Bug found, please report the following " +
+                        "information to support@dcache.org";
+            } else {
+                logMessage = "Failure at startup: {}";
+            }
+
+            LoggerFactory.getLogger("root")
+                .error(AlarmMarkerFactory.getMarker(PredefinedAlarm.DOMAIN_STARTUP_FAILURE,
+                                                    NetworkUtils.getCanonicalHostName(),
+                                                    args.toString()),
+                        logMessage, message);
+        } else {
+            if (message instanceof RuntimeException) {
+                getRootCause((RuntimeException)message).printStackTrace();
+            } else {
+                System.err.println(message);
+            }
+        }
+
+        System.exit(1);
+    }
+
 ###    OUT_OF_FILE_DESCRIPTORS
 ###    LOCATION_MANAGER_FAILURE
 ###    DB_CONNECTION_FAILURE
