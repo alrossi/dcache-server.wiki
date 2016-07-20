@@ -769,5 +769,104 @@
         }
 
 ###    INACCESSIBLE_FILE
+
+**`org.dcache.resilience.handlers.FileOperationHandler.java`**, 447
+
+    /**
+     * <p>Called when a pnfsid has been selected from the operation map for
+     *      possible processing. Refreshes locations from namespace, and checks
+     *      which of those are currently readable.  Sends an alarm if
+     *      no operation can occur but should.</p>
+     *
+     * @return COPY, REMOVE, or VOID if no operation is necessary.
+     */
+    public Type handleVerification(FileAttributes attributes) {
+        PnfsId pnfsId = attributes.getPnfsId();
+        FileOperation operation = fileOpMap.getOperation(pnfsId);
+
+        int gindex = operation.getPoolGroup();
+
+        /*
+         *  Note that the location-dependent checks are run on this thread
+         *  instead of being pre-checked by the FileOperationMap consumer thread
+         *  because they require a call to the database.
+         */
+        try {
+            namespace.refreshLocations(attributes);
+        } catch (CacheException e) {
+            CacheException exception = CacheExceptionUtils.getCacheException(
+                            CacheException.DEFAULT_ERROR_CODE,
+                            FileTaskCompletionHandler.VERIFY_FAILURE_MESSAGE,
+                            pnfsId, null, e.getCause());
+            completionHandler.taskFailed(pnfsId, exception);
+            return Type.VOID;
+        }
+
+        Collection<String> locations
+                        = poolInfoMap.getMemberLocations(gindex,
+                                                         attributes.getLocations());
+        /*
+         * Once again, if all the locations are pools now missing
+         * from the group, this is a NOP.
+         */
+        if (locations.isEmpty()) {
+            return Type.VOID;
+        }
+
+        LOGGER.trace("handleVerification {}, locations {}", pnfsId, locations);
+
+         /*
+         *  If we have arrived here, we are expecting there to be an
+         *  available source file.  So we need the strictly readable
+         *  locations, not just "countable" ones.
+         */
+        Set<String> readableLocations
+                        = poolInfoMap.getReadableLocations(locations);
+
+        LOGGER.trace("handleVerification, {}, readable locations {}", pnfsId,
+                        readableLocations);
+
+        if (readableLocations.size() == 0
+                        && operation.getRetentionPolicy()
+                        != FileOperation.CUSTODIAL) {
+            Integer pindex = operation.getParent();
+            if (pindex == null) {
+                pindex = operation.getSource();
+            }
+
+            if (pindex != null) {
+                String pool = poolInfoMap.getPool(pindex);
+                /*
+                 * Send alarm keyed to pool;
+                 * this will increment the count on the alarm
+                 */
+                LOGGER.error(AlarmMarkerFactory.getMarker(PredefinedAlarm.INACCESSIBLE_FILE,
+                                pool), INACCESSIBLE_FILE_MESSAGE, pool, pool);
+            }
+
+            String error = String.format(
+                            "%s currently has no active locations.",
+                            pnfsId);
+            CacheException exception
+                            = CacheExceptionUtils.getCacheException(
+                            CacheException.PANIC,
+                            FileTaskCompletionHandler.VERIFY_FAILURE_MESSAGE,
+                            pnfsId, error, null);
+            completionHandler.taskFailed(pnfsId, exception);
+            return Type.VOID;
+        }
+
+        if (shouldEvictALocation(operation, readableLocations)) {
+            return Type.REMOVE;
+        }
+
+        LOGGER.trace("handleVerification after eviction check, {}, locations {}",
+                        pnfsId, locations);
+
+        return determineTypeFromConstraints(operation,
+                                            locations,
+                                            readableLocations);
+    }
+
 ###    FAILED_REPLICATION
 ###    RESILIENCE_SYNC_FAILURE
