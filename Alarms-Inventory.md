@@ -717,6 +717,55 @@
 
 
 ###    CHECKSUM
+
+org.dcache.pool.classic.ChecksumScanner.java, 454
+
+        private void scanFiles(PnfsId[] repository)
+                throws InterruptedException, NoSuchAlgorithmException, IOException
+        {
+            for (PnfsId id : repository) {
+                try {
+                    if (_repository.getState(id) == ReplicaState.CACHED ||
+                        _repository.getState(id) == ReplicaState.PRECIOUS) {
+                        ReplicaDescriptor handle =
+                            _repository.openEntry(id, EnumSet.of(OpenFlags.NOATIME));
+                        try {
+                            _csm.verifyChecksumWithThroughputLimit(handle);
+                        } finally {
+                            handle.close();
+                        }
+                    }
+                } catch (FileCorruptedCacheException e) {
+                    _badCount++;
+                    _log.error(AlarmMarkerFactory.getMarker(PredefinedAlarm.CHECKSUM,
+                                                            id.toString(),
+                                                            poolName),
+                                    "Marking {} on {} as BROKEN: {}",
+                                    id,
+                                    poolName,
+                                    e.getMessage());
+                    try {
+                        _repository.setState(id, ReplicaState.BROKEN);
+                    } catch (CacheException f) {
+                        _log.warn("Failed to mark {} as BROKEN: {}", id, f.getMessage());
+                    }
+                } catch (IOException e) {
+                    _unableCount++;
+                    throw new IOException("Unable to read " + id + ": " + e.getMessage(), e);
+                } catch (FileNotInCacheException | NotInTrashCacheException e) {
+                    /* It was removed before we could get it. No problem.
+                     */
+                } catch (CacheException e) {
+                    _log.warn("Scrubber unable to verify {}: {}", id, e.getMessage());
+                    _unableCount++;
+                }
+                _lastFileChecked = id;
+                _totalCount++;
+                checkpointIfNeeded();
+            }
+            _lastFileChecked = null;
+        }
+
 ###    INACCESSIBLE_FILE
 ###    FAILED_REPLICATION
 ###    RESILIENCE_SYNC_FAILURE
